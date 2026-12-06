@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลงทะเบียนงานปีใหม่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: งานเลี้ยงโรงเรียน อบอุ่น เป็นกันเอง แต่บัตรดูเป็นของจริง
+   IDEA: บัตรเข้างานพิมพ์ฉีกได้ มีต้นขั้ว เลขใหญ่แบบสลากจับรางวัล
+   PICTURE: บัตรเองคือภาพหลัก, หน้าสุ่มคือเลข 4 หลักเต็มจอ
+   COLOUR/TYPE: แดงชาด + ทอง + ขาวกระดาษ, Kanit หัวข้อ/เลข, Sarabun เนื้อหา
+   LAYOUT: คอลัมน์เดียวเงียบ ๆ บนมือถือ, หน้าสุ่มเต็มจอสำหรับโปรเจกเตอร์ */
+:root{color-scheme:light;--bg:#fbf3df;--ink:#2a1215;--red:#b3122e;--red2:#7d0a1f;--gold:#e9b949;--yel:#ffd200;--card:#fffaf0;--line:#ead6a8;--mut:#7a5a4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) var(--pat-red) repeat;background-size:72px;color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Kanit,Sarabun,sans-serif;line-height:1.15;margin:0}
+header.top{position:relative;color:#fff;text-align:center;padding:26px max(5vw,16px) 46px;background:var(--pat-gold) repeat,linear-gradient(#c8102e,#8e0a1d);background-size:64px,auto}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--kranok) repeat-x;background-size:44px 22px}
+header.top .crest{display:block;height:92px;margin:0 auto 8px;filter:drop-shadow(0 4px 8px #0005)}
+header.top small{color:var(--yel);font-weight:600;font-family:Kanit;font-size:18px}
+header.top h1{font-size:clamp(28px,6vw,44px);font-weight:700;text-wrap:balance}
+main{max-width:620px;margin:0 auto;padding:24px 16px 64px}
+main.wide{max-width:1100px}
+.card{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:22px;box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6px var(--gold),0 6px 18px #8e0a1d14;position:relative}
+.card::before,.card::after{content:"";position:absolute;width:26px;height:26px;top:-13px;background:var(--orn) center/contain no-repeat}
+.card::before{left:-13px}.card::after{right:-13px}
+.card h3{color:var(--red2);font-size:22px;margin-bottom:6px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,button{font:inherit;font-size:16px}
+input[type=text],input[type=email],input[type=password],input[type=number],select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:2px solid var(--gold);border-radius:10px;background:linear-gradient(#c8102e,#9e0b1f);color:#fff;font-family:Kanit,sans-serif;font-weight:500;cursor:pointer;text-decoration:none}
+.btn.gold{background:linear-gradient(#ffd84a,#e9b949);color:#3a1a00;border-color:#b3122e}.btn.ghost{background:var(--card);color:var(--red2);border:2px solid var(--gold)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.full{width:100%;margin-top:18px}
+.notice{background:light-dark(#fff6dc,#3a2a10);border-left:4px solid var(--gold);padding:12px 14px;border-radius:8px;font-size:15px;margin-top:16px}
+.err{color:#d0213f;font-weight:600;margin-top:12px}
+.mut{color:var(--mut);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ticket-img{width:100%;max-width:440px;display:block;margin:0 auto;border-radius:14px;box-shadow:0 12px 30px #0003}
+.save{text-align:center;margin-top:18px}
+.save p{margin:8px 0 0}
+.hidden{display:none!important}
+.closed{text-align:center;padding:28px 20px}.closed h2{font-size:28px;color:var(--red);margin-bottom:8px}
+.pill{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:600;font-size:15px}.pill.on{background:#1f7a3a;color:#fff}.pill.off{background:#777;color:#fff}
+.mock{background:#333;color:#fff;font-size:13px;text-align:center;padding:4px}
+/* draw */
+body.drawing{background:var(--red2);color:#fff}
+#draw{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;background:var(--pat-gold) repeat,radial-gradient(ellipse at 50% 40%,#c8183a,#5c0716);background-size:80px,auto}
+#draw::before,#draw::after,#cover::before,#cover::after{content:"";position:absolute;left:0;right:0;height:30px;background:var(--kranok) repeat-x;background-size:60px 30px}
+#draw::before,#cover::before{top:0;transform:scaleY(-1)}#draw::after,#cover::after{bottom:0}
+#draw .crest{height:min(14vh,120px);filter:drop-shadow(0 4px 10px #0006);margin-bottom:6px}
+#draw .prize{font-family:Kanit;font-size:clamp(22px,4vw,44px);color:var(--gold);min-height:1.3em}
+#draw .big{font-family:Kanit;font-weight:700;font-size:clamp(120px,28vw,360px);letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums;margin:12px 0;text-shadow:0 8px 0 #0003}
+#draw .big.rolling{color:#ffe7a6}
+#draw .who{font-family:Kanit;font-size:clamp(24px,4vw,48px);min-height:1.4em}
+#draw .ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+#draw select{max-width:420px;background:#fff;color:#2a1215}
+#draw .btn.ghost{background:#ffffff14;color:#fff;border-color:#ffd200aa}
+#draw .opts{font-size:15px;margin-top:10px;color:#ffd9d9}
+#draw .wins{margin-top:28px;max-width:900px;width:100%;font-size:15px;color:#ffdede}
+#draw .wins span.sk{text-decoration:line-through;opacity:.6}
+#draw .wins span{display:inline-block;margin:3px 6px;padding:2px 10px;border:1px solid #ffffff44;border-radius:20px}
+/* cover: จอใหญ่ */
+body.covering{background:#5c0716}
+#cover{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:4vw;padding:60px 6vw;color:#fff;overflow:hidden;background:var(--pat-gold) repeat,radial-gradient(ellipse at 30% 40%,#d2163a,#6e0716 75%);background-size:96px,auto}
+#cover .rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 28% 38%,#ffd20018 0 4deg,transparent 4deg 10deg);pointer-events:none}
+#cover .l{position:relative;text-align:center}
+#cover .l img{height:min(34vh,330px);filter:drop-shadow(0 8px 16px #0007)}
+#cover .l small{display:block;font-family:Kanit;color:var(--yel);font-size:clamp(20px,2.6vw,40px);margin-top:10px}
+#cover .l h1{font-size:clamp(44px,7vw,120px);font-weight:700;line-height:1.05;text-shadow:0 6px 0 #0003;color:#fff}
+#cover .l p{font-family:Kanit;font-size:clamp(18px,2vw,30px);color:#ffe9a8;margin:12px 0 0}
+#cover .r{position:relative;background:#fffaf0;color:var(--ink);border-radius:22px;padding:clamp(18px,2.4vw,36px);text-align:center;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 7px var(--gold),0 20px 50px #0006}
+#cover .r h2{font-size:clamp(24px,2.6vw,44px);color:var(--red2)}
+#cover .r canvas{width:min(100%,46vh);aspect-ratio:1;display:block;margin:14px auto;image-rendering:pixelated}
+#cover .r .url{font-size:clamp(14px,1.2vw,20px);color:var(--mut);overflow-wrap:anywhere}
+#cover .cnt{font-family:Kanit;font-size:clamp(20px,2vw,32px);margin-top:10px;color:var(--red2)}
+#cover .cnt b{font-size:1.6em;color:var(--red)}
+#cover .st{display:inline-block;margin-top:8px;padding:4px 16px;border-radius:30px;font-family:Kanit;font-size:clamp(16px,1.4vw,24px)}
+#cover .st.on{background:#1f7a3a;color:#fff}#cover .st.off{background:#777;color:#fff}
+@media(max-width:800px),(orientation:portrait){#cover{grid-template-columns:1fr}}
+/* admin */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.stat{font-family:Kanit;font-size:40px;font-weight:700;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:Kanit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;max-height:480px;overflow-y:auto}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="mockbar" class="mock hidden">โหมดทดลอง: ยังไม่ได้ต่อ Google Sheet ข้อมูลเก็บในเครื่องนี้เท่านั้น (รหัสผู้ดูแลทดลอง 1234)</div>
+
+<!-- ===== ลงทะเบียน ===== -->
+<section id="v-register" class="hidden">
+  <header class="top"><img class="crest" src="crest.png" alt=""><small>โรงเรียนนางรอง</small><h1>ลงทะเบียน สวัสดีปีใหม่ 2570</h1></header>
+  <main>
+    <div id="fclosed" class="card closed hidden"><h2>ยังไม่เปิดรับลงทะเบียน</h2><p class="mut">กรุณาลองใหม่เมื่อถึงงาน</p></div>
+    <form id="f" class="card" novalidate>
+      <label for="name">ชื่อ-นามสกุล</label>
+      <input id="name" type="text" autocomplete="name" required maxlength="120">
+      <label for="email">อีเมล <span class="mut">(1 อีเมล ได้ 1 สิทธิ์)</span></label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="200">
+      <label for="group">กลุ่มสาระ / หน่วยงาน <span class="mut">(ไม่บังคับ)</span></label>
+      <input id="group" type="text" maxlength="120">
+      <div class="notice">เมื่อกดลงทะเบียน ระบบจะขอใช้<strong>ตำแหน่งของเครื่อง</strong>หนึ่งครั้ง เพื่อยืนยันว่าคุณอยู่ที่งานจริง (ลงทะเบียนได้เฉพาะในบริเวณงาน) ข้อมูลชื่อ อีเมล และตำแหน่ง ใช้สำหรับงานนี้เท่านั้น</div>
+      <div id="ferr" class="err" role="alert"></div>
+      <button id="fbtn" class="btn full" type="submit">ลงทะเบียนรับบัตร</button>
+    </form>
+  </main>
+</section>
+
+<!-- ===== บัตร ===== -->
+<section id="v-ticket" class="hidden">
+  <main>
+    <p id="tmsg" class="mut" style="text-align:center"></p>
+    <img id="timg" class="ticket-img" alt="บัตรเข้าร่วมงาน">
+    <div class="save" id="tsave">
+      <a id="tdl" class="btn gold" download="ticket.png">บันทึกบัตรเป็นรูป PNG</a>
+      <p><strong>กรุณาบันทึกรูปบัตรเก็บไว้</strong> ใช้แสดงในงาน<br><span class="mut">ถ้ากดไม่ได้ (เช่นเปิดใน LINE) ให้กดค้างที่รูปบัตรแล้วเลือก "บันทึกรูปภาพ"</span></p>
+    </div>
+    <p id="terr" class="err" style="text-align:center"></p>
+  </main>
+</section>
+
+<!-- ===== สุ่ม ===== -->
+<section id="v-draw" class="hidden">
+  <div id="draw">
+    <img class="crest" src="crest.png" alt="">
+    <div class="prize" id="dprize"></div>
+    <div class="big" id="dnum" aria-live="polite">----</div>
+    <div class="who" id="dwho"></div>
+    <div class="ctl">
+      <select id="dsel" aria-label="เลือกรางวัล"></select>
+      <button class="btn gold" id="dgo">สุ่ม</button>
+      <button class="btn ghost" id="dshow" style="color:#fff;border-color:#ffffff66">ดูชื่อ</button>
+      <button class="btn ghost" id="dundo" style="color:#fff;border-color:#ffffff66">ข้าม (ไม่อยู่ในงาน)</button>
+    </div>
+    <div id="derr" class="err" style="color:#ffd27a"></div>
+    <div class="wins" id="dwins"></div>
+  </div>
+</section>
+
+<!-- ===== หน้าปกจอใหญ่ ===== -->
+<section id="v-cover" class="hidden">
+  <div id="cover">
+    <div class="rays"></div>
+    <div class="l">
+      <img src="crest.png" alt="ตราโรงเรียนนางรอง">
+      <small>โรงเรียนนางรอง</small>
+      <h1 id="cvTitle">สวัสดีปีใหม่ 2570</h1>
+    </div>
+    <div class="r">
+      <h2>สแกนเพื่อลงทะเบียน</h2>
+      <canvas id="cvQR" width="600" height="600" aria-label="QR ลงทะเบียน"></canvas>
+      <div class="url" id="cvUrl"></div>
+      <div class="cnt">ลงทะเบียนแล้ว <b id="cvCount">0</b> คน</div>
+      <span class="st off" id="cvSt">ยังไม่เปิดรับลงทะเบียน</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ผู้ดูแล ===== -->
+<section id="v-admin" class="hidden">
+  <header class="top"><img class="crest" src="crest.png" alt=""><small>สำหรับผู้จัดงาน</small><h1>ผู้ดูแลระบบ</h1></header>
+  <main class="wide">
+    <nav class="tabs"><a class="btn ghost" href="#cover">หน้าปกขึ้นจอใหญ่</a><a class="btn ghost" href="#draw">ไปหน้าสุ่ม (เปิดบนโปรเจกเตอร์)</a><a class="btn ghost" href="./">หน้าลงทะเบียน</a><button class="btn ghost" id="arefresh">โหลดข้อมูลใหม่</button></nav>
+    <div class="grid">
+      <div class="card"><div class="mut">ลงทะเบียนแล้ว</div><div class="stat" id="sCount">0</div><div class="mut" id="sOn"></div></div>
+      <div class="card"><div class="mut">ได้รางวัลแล้ว</div><div class="stat" id="sWin">0</div><div class="mut" id="sPrize"></div></div>
+      <div class="card">
+        <h3>การลงทะเบียน</h3>
+        <p><span id="regPill" class="pill off">ปิดอยู่</span></p>
+        <button class="btn full" id="regBtn">เปิดรับลงทะเบียน</button>
+        <p class="mut">ต้องตั้งจุดจัดงานก่อนจึงเปิดได้</p>
+      </div>
+      <div class="card">
+        <h3>จุดจัดงาน</h3>
+        <p class="mut" id="venueTxt"></p>
+        <label for="vrad">รัศมี (เมตร)</label><input id="vrad" type="number" min="50" max="5000" value="300">
+        <button class="btn full" id="vset">ใช้ตำแหน่งที่ฉันยืนอยู่ตอนนี้</button>
+        <p class="mut">กดปุ่มนี้ตอนอยู่ที่สถานที่จัดงาน</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>รางวัล</h3>
+      <p class="mut">โหลดแม่แบบ กรอกรางวัลใน Excel หรือ Google Sheet แล้วอัปโหลดกลับ (.csv หรือ .xlsx)</p>
+      <div class="row">
+        <a class="btn ghost" id="ptpl" download="แม่แบบรางวัล.csv">โหลดแม่แบบรางวัล</a>
+        <label class="btn" style="margin:0">อัปโหลดไฟล์รางวัล<input id="pfile" type="file" accept=".csv,.xlsx,.xls" class="hidden"></label>
+      </div>
+      <div id="pprev" class="hidden" style="margin-top:12px">
+        <p id="pprevTxt"></p>
+        <div class="row"><button class="btn" id="preplace">แทนที่รางวัลเดิม</button><button class="btn ghost" id="pappend">เพิ่มต่อท้าย</button><button class="btn ghost" id="pcancel">ยกเลิก</button></div>
+      </div>
+      <div class="scroll" style="margin-top:12px"><table><thead><tr><th>ลำดับ</th><th>รางวัล</th><th>จำนวน</th><th>แจกแล้ว</th><th>ผู้สนับสนุน</th></tr></thead><tbody id="ptb"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between"><h3>ผู้ลงทะเบียน</h3><input id="aq" type="text" placeholder="ค้นหาชื่อหรือเลข" style="max-width:260px"></div>
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th>เลข</th><th>ชื่อ</th><th>หน่วยงาน</th><th>อยู่ในงาน</th><th>ระยะ (ม.)</th></tr></thead><tbody id="atb"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>ผู้ได้รางวัล</h3>
+      <div class="scroll"><table><thead><tr><th>เลข</th><th>ชื่อ</th><th>รางวัล</th><th>สถานะ</th></tr></thead><tbody id="wtb"></tbody></table></div>
+    </div>
+    <p id="aerr" class="err"></p>
+  </main>
+</section>
+
+<!-- ===== รหัสผู้ดูแล ===== -->
+<section id="v-login" class="hidden">
+  <header class="top"><img class="crest" src="crest.png" alt=""><small>สำหรับผู้จัดงาน</small><h1>ใส่รหัสผู้ดูแล</h1></header>
+  <main><form id="lf" class="card"><label for="pin">รหัส</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"><div id="lerr" class="err"></div><button class="btn full">เข้าสู่ระบบ</button></form></main>
+</section>
+
+<script src="qrcode.js"></script>
+<script>
+{
+// ===================== ตั้งค่า =====================
+// วาง URL ของ Apps Script Web App (ลงท้ายด้วย /exec) ที่นี่ ถ้าเว้นว่างจะเป็นโหมดทดลอง
+const API_URL = 'https://script.google.com/macros/s/AKfycbzN3niyHdzG_O0ZmOm0XTJ6S-pLgUgp4W-sCchtkEwYE_wVqqYIPP5uFV6YH51OTqXZ/exec';
+const EVENT_NAME = 'สวัสดีปีใหม่ 2570';
+const SCHOOL = 'โรงเรียนนางรอง';
+// ==================================================
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOCK = !API_URL;
+if (MOCK) $('mockbar').classList.remove('hidden');
+let PIN = '';
+try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {}
+
+// ---------- API ----------
+async function api(action, data = {}) {
+  const body = Object.assign({ action }, data);
+  if (['state','draw','setPrizes','setVenue','skipWin','setRegOpen','login'].includes(action)) body.pin = PIN;
+  if (MOCK) return mockApi(body);
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+  return j;
+}
+
+// โหมดทดลอง: เลียนแบบ Code.gs ด้วย localStorage
+function mockApi(p) {
+  const load = () => { try { return JSON.parse(localStorage.getItem('ny-mock')) || null; } catch (e) { return null; } };
+  const db = load() || { att: [], prizes: [], wins: [], regOpen: false, venue: { set: false, lat: 0, lng: 0, radius: 300, mode: 'block' } };
+  const save = () => { try { localStorage.setItem('ny-mock', JSON.stringify(db)); } catch (e) {} };
+  const admin = () => { if (p.pin !== '1234') throw new Error('รหัสผู้ดูแลไม่ถูกต้อง'); };
+  const state = () => ({ ok: true, attendees: db.att, prizes: db.prizes, winners: db.wins, venue: db.venue, regOpen: !!db.regOpen });
+  const pub = a => ({ id: a.id, number: a.number, name: a.name, group: a.group, created: a.created });
+  switch (p.action) {
+    case 'config': return { ok: true, venue: db.venue, regOpen: !!db.regOpen, count: db.att.length };
+    case 'setRegOpen': admin(); if (p.open && !db.venue.set) throw new Error('ตั้งจุดจัดงานก่อนเปิดรับลงทะเบียน'); db.regOpen = !!p.open; save(); return state();
+    case 'skipWin': admin(); { const w = [...db.wins].reverse().find(x => !x.skipped); if (w) w.skipped = true; save(); return state(); }
+    case 'register': {
+      const email = String(p.email).trim().toLowerCase();
+      const dup = db.att.find(a => a.email === email);
+      if (dup) return { ok: true, existing: true, ticket: pub(dup) };
+      const used = new Set(db.att.map(a => a.number)); let n;
+      do { n = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); } while (used.has(n));
+      let dist = '', onSite = 'ไม่ทราบ';
+      if (!db.regOpen) throw new Error('ขณะนี้ปิดรับลงทะเบียน');
+      if (!db.venue.set) throw new Error('ผู้จัดยังไม่ได้ตั้งจุดจัดงาน');
+      if (p.lat != null) { dist = Math.round(hav(p.lat, p.lng, db.venue.lat, db.venue.lng)); onSite = dist <= db.venue.radius + Math.min(p.accuracy || 0, 200) ? 'ใช่' : 'ไม่ใช่'; }
+      if (onSite !== 'ใช่') throw new Error(p.lat != null ? 'ตำแหน่งของคุณอยู่นอกบริเวณงาน กรุณาลงทะเบียนที่หน้างาน' : 'ต้องอนุญาตให้ใช้ตำแหน่งเพื่อยืนยันว่าอยู่ที่งาน');
+      const a = { id: Math.random().toString(36).slice(2, 12), number: n, name: p.name.trim(), email, group: p.group || '', dist, onSite, created: new Date().toISOString() };
+      db.att.push(a); save(); return { ok: true, existing: false, ticket: pub(a) };
+    }
+    case 'ticket': { const a = db.att.find(x => x.id === p.id); if (!a) throw new Error('not_found'); return { ok: true, ticket: pub(a) }; }
+    case 'login': admin(); return { ok: true };
+    case 'state': admin(); return state();
+    case 'setVenue': admin(); db.venue = { set: true, lat: p.lat, lng: p.lng, radius: Number(p.radius) || 300, mode: 'block' }; save(); return { ok: true, venue: db.venue };
+    case 'setPrizes': admin(); { const list = p.prizes.map((x, i) => ({ order: (p.mode === 'append' ? db.prizes.length : 0) + i + 1, name: x.name, qty: Math.max(1, parseInt(x.qty) || 1), sponsor: x.sponsor || '' })); db.prizes = p.mode === 'append' ? db.prizes.concat(list) : list; save(); return state(); }
+    case 'draw': {
+      admin(); const won = new Set(db.wins.map(w => w.number));
+      let pool = db.att.filter(a => !won.has(a.number)); if (p.onSiteOnly) pool = pool.filter(a => a.onSite === 'ใช่');
+      if (!pool.length) throw new Error('ไม่มีเลขเหลือให้สุ่ม');
+      const k = pool[Math.floor(Math.random() * pool.length)];
+      db.wins.push({ time: new Date().toISOString(), prize: p.prize || '', number: k.number, name: k.name, id: k.id }); save();
+      return Object.assign(state(), { picked: { number: k.number, name: k.name, group: k.group, prize: p.prize || '' } });
+    }
+  }
+  throw new Error('unknown_action');
+}
+function hav(a1, o1, a2, o2) { const R = 6371000, r = x => x * Math.PI / 180, dA = r(a2 - a1), dO = r(o2 - o1); const h = Math.sin(dA / 2) ** 2 + Math.cos(r(a1)) * Math.cos(r(a2)) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+
+// ---------- routing ----------
+function show(v) { for (const s of document.querySelectorAll('section')) s.classList.toggle('hidden', s.id !== 'v-' + v); document.body.classList.toggle('drawing', v === 'draw'); document.body.classList.toggle('covering', v === 'cover'); if (v !== 'cover') clearInterval(coverTimer); }
+function route() {
+  const q = new URLSearchParams(location.search), h = location.hash.slice(1);
+  if (h === 'cover') return openCover();
+  if (h === 'draw' || h === 'admin') { if (!PIN) return show('login'); return h === 'draw' ? openDraw() : openAdmin(); }
+  if (h !== 'register' && q.get('t')) return openTicket(q.get('t'));
+  show('register'); checkOpen();
+}
+async function checkOpen() {
+  try { const c = await api('config'); $('fclosed').classList.toggle('hidden', !!c.regOpen); $('f').classList.toggle('hidden', !c.regOpen); } catch (e) {}
+}
+addEventListener('hashchange', () => { if (!PIN) { try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {} } route(); });
+
+// ---------- ลงทะเบียน ----------
+function getPos() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  });
+}
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), email = $('email').value.trim(), group = $('group').value.trim();
+  $('ferr').textContent = '';
+  if (!name) return $('ferr').textContent = 'กรุณากรอกชื่อ-นามสกุล';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('ferr').textContent = 'รูปแบบอีเมลไม่ถูกต้อง';
+  const b = $('fbtn'); b.disabled = true; b.textContent = 'กำลังขอตำแหน่ง...';
+  try {
+    const pos = await getPos();
+    b.textContent = 'กำลังออกบัตร...';
+    const r = await api('register', { name, email, group, lat: pos?.lat ?? null, lng: pos?.lng ?? null, accuracy: pos?.accuracy ?? null });
+    history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(r.ticket.id));
+    await renderTicket(r.ticket, r.existing ? 'อีเมลนี้ลงทะเบียนไว้แล้ว นี่คือบัตรเดิมของคุณ' : 'ลงทะเบียนสำเร็จ');
+  } catch (err) { $('ferr').textContent = err.message; }
+  b.disabled = false; b.textContent = 'ลงทะเบียนรับบัตร';
+});
+
+async function openTicket(id) {
+  show('ticket'); $('tmsg').textContent = 'กำลังโหลดบัตร...';
+  try { const r = await api('ticket', { id }); await renderTicket(r.ticket, ''); }
+  catch (e) { $('tmsg').textContent = ''; $('terr').textContent = 'ไม่พบบัตรนี้'; $('tsave').classList.add('hidden'); }
+}
+
+let crestP = null;
+function loadCrest() {
+  if (!crestP) crestP = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'crest.png'; });
+  return crestP;
+}
+async function renderTicket(t, msg) {
+  show('ticket'); $('tmsg').textContent = msg;
+  try { await Promise.all([document.fonts.load('700 100px Kanit'), document.fonts.load('500 40px Kanit'), document.fonts.load('400 30px Sarabun')]); } catch (e) {}
+  const url = location.origin + location.pathname + '?t=' + encodeURIComponent(t.id);
+  const c = drawTicket(t, url, await loadCrest(), (parseInt(t.number, 10) || 0) % TICKET_STYLES.length, { school: SCHOOL, event: EVENT_NAME });
+  const data = c.toDataURL('image/png');
+  $('timg').src = data; $('tdl').href = data; $('tdl').download = 'บัตร-' + t.number + '.png';
+  $('tsave').classList.remove('hidden');
+}
+// บัตร 6 แบบ: แนวตั้ง 1080x1920 ลายไทยจาง ๆ โทนแดง-เหลือง มีตราโรงเรียน
+const TICKET_STYLES = [
+  { name: 'แดงครีม',    bg: ['#c8102e', '#8e0a1d'], pat: 'prajam', patCol: 'rgba(255,210,0,0.10)', border: 'zigzag', bCol: '#ffd200', head: '#fff', sub: '#ffd200', card: '#fff8e1', cardPat: 'rgba(200,16,46,0.06)', frame: '#e0a800', num: '#c8102e', name: '#2a1215', mut: '#8a6a5a' },
+  { name: 'ทองแดง',     bg: ['#f7c600', '#e8a400'], pat: 'prajam', patCol: 'rgba(160,10,30,0.10)', border: 'zigzag', bCol: '#9e0b1f', head: '#9e0b1f', sub: '#7a1020', card: '#a50d24', cardPat: 'rgba(255,210,0,0.08)', frame: '#ffd200', num: '#ffd200', name: '#fff', mut: '#ffd9a8', qrBox: true },
+  { name: 'แดงรัศมี',    bg: ['#b80d29', '#7d0819'], pat: 'pikul', patCol: 'rgba(255,210,0,0.09)', rays: 'rgba(255,210,0,0.13)', border: 'lotus', bCol: '#ffd200', head: '#fff', sub: '#ffe37a', card: '#ffe57a', cardPat: 'rgba(200,16,46,0.07)', frame: '#b80d29', num: '#b80d29', name: '#3a0a12', mut: '#7a2a1a' },
+  { name: 'ครีมลายแดง', bg: ['#fff6dc', '#f6e2b0'], pat: 'ratchawat', patCol: 'rgba(200,16,46,0.09)', border: 'zigzag', bCol: '#c8102e', head: '#b00d28', sub: '#8a5a00', card: '#ffffff', cardPat: 'rgba(224,168,0,0.08)', frame: '#c8102e', num: '#c8102e', name: '#2a1215', mut: '#8a6a5a', cardShadow: 'rgba(120,60,0,.25)' },
+  { name: 'แดงเข้มทอง', bg: ['#7a0818', '#4a0410'], pat: 'scale', patCol: 'rgba(255,200,60,0.10)', border: 'lotus', bCol: '#e9b949', head: '#ffd200', sub: '#f3d48a', card: ['#ffe27a', '#f0b429'], cardPat: 'rgba(122,8,24,0.07)', frame: '#7a0818', num: '#7a0818', name: '#3a0a12', mut: '#6a3a10' },
+  { name: 'เหลืองส้ม',  bg: ['#ffd200', '#f08a00'], pat: 'pikul', patCol: 'rgba(180,10,30,0.10)', rays: 'rgba(255,255,255,0.16)', border: 'lotus', bCol: '#b00d28', head: '#a00b24', sub: '#7a1020', card: '#fff8e1', cardPat: 'rgba(240,138,0,0.08)', frame: '#c8102e', num: '#c8102e', name: '#2a1215', mut: '#8a5a3a' },
+];
+
+function drawTicket(t, url, crestImg, styleIndex, opt) {
+  opt = opt || {};
+  const V = TICKET_STYLES[((styleIndex % 6) + 6) % 6];
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, V.bg[0]); gr.addColorStop(1, V.bg[1]);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (V.rays) rays(g, W / 2, 230, V.rays);
+  pattern(g, 0, 0, W, H, V.pat, 120, V.patCol);
+  edge(g, W, 0, V.border, V.bCol, false); edge(g, W, H, V.border, V.bCol, true);
+  if (crestImg && crestImg.naturalWidth) {
+    const ch = 300, cw = ch * crestImg.naturalWidth / crestImg.naturalHeight;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
+    g.drawImage(crestImg, (W - cw) / 2, 75, cw, ch); g.restore();
+  }
+  g.textAlign = 'center';
+  g.fillStyle = V.sub; g.font = '500 44px Kanit'; g.fillText(opt.school || 'โรงเรียนนางรอง', W / 2, 432);
+  g.fillStyle = V.head; g.font = '700 84px Kanit'; g.fillText(opt.event || 'สวัสดีปีใหม่ 2570', W / 2, 522);
+  g.font = '400 34px Sarabun'; g.fillStyle = V.sub; g.fillText('บัตรเข้าร่วมงาน', W / 2, 577);
+  const x0 = 70, y0 = 630, w = W - 140, h = 1170, cut = y0 + 600;
+  let cardFill = V.card;
+  if (Array.isArray(V.card)) { cardFill = g.createLinearGradient(0, y0, 0, y0 + h); cardFill.addColorStop(0, V.card[0]); cardFill.addColorStop(1, V.card[1]); }
+  g.save(); g.shadowColor = V.cardShadow || 'rgba(0,0,0,.28)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
+  g.fillStyle = cardFill; rr(g, x0, y0, w, h, 34); g.fill(); g.restore();
+  g.save(); rr(g, x0, y0, w, h, 34); g.clip(); pattern(g, x0, y0, w, h, 'prajam', 90, V.cardPat); g.restore();
+  g.strokeStyle = V.frame; g.lineWidth = 5; rr(g, x0 + 20, y0 + 20, w - 40, h - 40, 22); g.stroke();
+  g.lineWidth = 2; rr(g, x0 + 32, y0 + 32, w - 64, h - 64, 16); g.stroke();
+  for (const [cx, cy] of [[x0 + 32, y0 + 32], [x0 + w - 32, y0 + 32], [x0 + 32, y0 + h - 32], [x0 + w - 32, y0 + h - 32]]) prajam(g, cx, cy, 26, V.frame, Array.isArray(V.card) ? V.card[0] : V.card);
+  g.fillStyle = gr; g.beginPath(); g.arc(x0, cut, 36, 0, 7); g.fill(); g.beginPath(); g.arc(x0 + w, cut, 36, 0, 7); g.fill();
+  g.strokeStyle = V.frame; g.setLineDash([18, 14]); g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + 60, cut); g.lineTo(x0 + w - 60, cut); g.stroke(); g.setLineDash([]);
+  g.fillStyle = V.mut; g.font = '500 42px Kanit'; g.fillText('เลขของคุณ', W / 2, y0 + 120);
+  g.fillStyle = V.num; g.font = '700 300px Kanit'; g.fillText(t.number, W / 2, y0 + 410);
+  g.fillStyle = V.name; g.font = '500 52px Kanit'; g.fillText(fitT(g, t.name, w - 120), W / 2, y0 + 500);
+  if (t.group) { g.fillStyle = V.mut; g.font = '400 34px Sarabun'; g.fillText(fitT(g, t.group, w - 120), W / 2, y0 + 552); }
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), cell = Math.floor(340 / n), qs = cell * n, qx = (W - qs) / 2, qy = cut + 70;
+  g.fillStyle = '#fffdf6'; rr(g, qx - 24, qy - 24, qs + 48, qs + 48, 18); g.fill();
+  g.fillStyle = '#2a1215'; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(qx + k * cell, qy + r * cell, cell, cell);
+  g.fillStyle = V.mut; g.font = '400 32px Sarabun'; g.fillText('สแกนเพื่อดูรายละเอียดบัตร', W / 2, qy + qs + 78);
+  g.textAlign = 'left';
+  return c;
+
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fitT(g, s, max) { s = String(s); while (s.length > 1 && g.measureText(s).width > max) s = s.slice(0, -2) + '…'; return s; }
+  // ลายประจำยาม
+  function prajam(g, x, y, s, col, fill) {
+    g.save(); g.translate(x, y);
+    const dia = () => { g.beginPath(); g.moveTo(0, -s); g.lineTo(s, 0); g.lineTo(0, s); g.lineTo(-s, 0); g.closePath(); };
+    if (fill) { g.fillStyle = fill; dia(); g.fill(); }
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(1.5, s / 12); dia(); g.stroke();
+    for (let i = 0; i < 4; i++) {
+      g.save(); g.rotate(i * Math.PI / 2);
+      g.beginPath(); g.moveTo(0, -s * .18); g.quadraticCurveTo(s * .32, -s * .45, 0, -s * .82); g.quadraticCurveTo(-s * .32, -s * .45, 0, -s * .18); g.fill();
+      g.beginPath(); g.arc(s * .38, -s * .38, s * .07, 0, 7); g.fill(); g.restore();
+    }
+    g.beginPath(); g.arc(0, 0, s * .14, 0, 7); g.fill(); g.restore();
+  }
+  // ดอกพิกุล 8 กลีบ
+  function pikul(g, x, y, s, col) {
+    g.save(); g.translate(x, y); g.fillStyle = col;
+    for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.ellipse(0, -s * .5, s * .16, s * .4, 0, 0, 7); g.fill(); }
+    g.beginPath(); g.arc(0, 0, s * .14, 0, 7); g.fill(); g.restore();
+  }
+  // ลายราชวัตร: ตารางเฉียง + ดอกจันกลาง
+  function ratchawat(g, x, y, s, col) {
+    g.save(); g.translate(x, y); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(-s, 0); g.lineTo(0, -s); g.lineTo(s, 0); g.lineTo(0, s); g.closePath(); g.stroke();
+    for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -s * .1); g.lineTo(s * .12, -s * .45); g.lineTo(0, -s * .6); g.lineTo(-s * .12, -s * .45); g.closePath(); g.fill(); }
+    g.restore();
+  }
+  // เกล็ด (ลายกาบ)
+  function scale(g, x, y, s, col) {
+    g.save(); g.strokeStyle = col; g.lineWidth = 3;
+    g.beginPath(); g.arc(x, y, s, Math.PI, 0); g.stroke();
+    g.beginPath(); g.arc(x, y, s * .6, Math.PI, 0); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(x, y - s * .25, s * .1, 0, 7); g.fill(); g.restore();
+  }
+  function pattern(g, x, y, w, h, kind, step, col) {
+    if (kind === 'scale') { const s = step * .45; for (let r = 0, yy = y; yy < y + h + s * 2; r++, yy += s * .8) for (let xx = x + (r % 2 ? s : 0); xx < x + w + s * 2; xx += s * 2) scale(g, xx, yy, s, col); return; }
+    const fn = { prajam, pikul, ratchawat }[kind] || prajam;
+    for (let r = 0, yy = y; yy < y + h + step; r++, yy += step / 2)
+      for (let xx = x + (r % 2 ? step / 2 : 0); xx < x + w + step; xx += step) fn(g, xx, yy, step * 0.36, col);
+  }
+  function rays(g, cx, cy, col) {
+    g.save(); g.fillStyle = col;
+    for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 1400, a, a + Math.PI / 54); g.closePath(); g.fill(); }
+    g.restore();
+  }
+  // ขอบบน/ล่าง: เชิงกรวย (zigzag) หรือ กลีบบัว (lotus)
+  function edge(g, w, y, kind, col, bottom) {
+    const d = bottom ? -1 : 1;
+    g.save(); g.fillStyle = col; g.globalAlpha = .92;
+    g.fillRect(0, bottom ? y - 10 : y, w, 10);
+    if (kind === 'lotus') {
+      const tw = 60, th = 42;
+      for (let xx = 0; xx < w + tw; xx += tw) {
+        g.beginPath(); g.moveTo(xx - tw / 2, y + d * 10);
+        g.quadraticCurveTo(xx - tw / 2, y + d * (10 + th * .7), xx, y + d * (10 + th));
+        g.quadraticCurveTo(xx + tw / 2, y + d * (10 + th * .7), xx + tw / 2, y + d * 10); g.closePath(); g.fill();
+        g.save(); g.globalCompositeOperation = 'destination-out';
+        g.beginPath(); g.moveTo(xx - tw * .2, y + d * 14); g.quadraticCurveTo(xx - tw * .2, y + d * (10 + th * .5), xx, y + d * (10 + th * .7)); g.quadraticCurveTo(xx + tw * .2, y + d * (10 + th * .5), xx + tw * .2, y + d * 14); g.closePath(); g.fill(); g.restore();
+      }
+    } else {
+      const tw = 54, th = 46;
+      for (let xx = 0; xx < w; xx += tw) {
+        g.beginPath(); g.moveTo(xx, y + d * 10); g.lineTo(xx + tw / 2, y + d * (10 + th)); g.lineTo(xx + tw, y + d * 10); g.closePath(); g.fill();
+        g.save(); g.globalCompositeOperation = 'destination-out';
+        g.beginPath(); g.moveTo(xx + tw * .3, y + d * 14); g.lineTo(xx + tw / 2, y + d * (10 + th * .62)); g.lineTo(xx + tw * .7, y + d * 14); g.closePath(); g.fill(); g.restore();
+        g.beginPath(); g.arc(xx + tw / 2, y + d * (10 + th + 10), 5, 0, 7); g.fill();
+      }
+    }
+    g.restore();
+  }
+}
+
+// ---------- login ----------
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault(); PIN = $('pin').value.trim(); $('lerr').textContent = '';
+  try { await api('login'); try { sessionStorage.setItem('pin', PIN); } catch (x) {} route(); }
+  catch (err) { PIN = ''; $('lerr').textContent = err.message; }
+});
+
+// ---------- state ----------
+let S = { attendees: [], prizes: [], winners: [], venue: {} };
+function remaining() {
+  return S.prizes.map(p => ({ ...p, left: p.qty - S.winners.filter(w => w.prize === p.name && !w.skipped).length }));
+}
+
+// ---------- สุ่ม ----------
+let shown = false, last = null;
+async function openDraw() {
+  show('draw'); $('derr').textContent = '';
+  try { S = await api('state'); paintDraw(); } catch (e) { $('derr').textContent = e.message; }
+}
+function paintDraw() {
+  const cur = $('dsel').value;
+  const opts = remaining().map(p => `<option value="${esc(p.name)}" ${p.left <= 0 ? 'disabled' : ''}>${esc(p.name)} (เหลือ ${Math.max(0, p.left)}/${p.qty})</option>`);
+  $('dsel').innerHTML = opts.join('') + '<option value="">สุ่มเลขอย่างเดียว ไม่ผูกรางวัล</option>';
+  const firstOpen = remaining().find(p => p.left > 0);
+  const keep = (cur || plainChosen) && [...$('dsel').options].some(o => o.value === cur && !o.disabled);
+  $('dsel').value = keep ? cur : (firstOpen ? firstOpen.name : '');
+  $('dprize').textContent = $('dsel').value;
+  $('dwins').innerHTML = S.winners.length ? 'ออกแล้ว: ' + S.winners.slice().reverse().map(w => `<span class="${w.skipped ? 'sk' : ''}">${esc(w.number)}${w.prize ? ' · ' + esc(w.prize) : ''}</span>`).join('') : '';
+}
+let plainChosen = false;
+$('dsel').addEventListener('change', () => { plainChosen = $('dsel').value === ''; $('dprize').textContent = $('dsel').value; });
+$('dgo').addEventListener('click', async () => {
+  const b = $('dgo'); b.disabled = true; $('derr').textContent = ''; $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
+  const el = $('dnum'); el.classList.add('rolling');
+  const pool = S.attendees.map(a => a.number); const t0 = Date.now();
+  const roll = setInterval(() => { el.textContent = pool.length ? pool[Math.floor(Math.random() * pool.length)] : String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); }, 60);
+  try {
+    const prize = $('dsel').value;
+    const r = await api('draw', { prize });
+    await new Promise(z => setTimeout(z, Math.max(0, 2600 - (Date.now() - t0))));
+    clearInterval(roll); el.classList.remove('rolling');
+    S = r; last = r.picked; el.textContent = last.number; paintDraw(); $('dprize').textContent = last.prize;
+  } catch (e) { clearInterval(roll); el.classList.remove('rolling'); el.textContent = '----'; $('derr').textContent = e.message; }
+  b.disabled = false;
+});
+$('dshow').addEventListener('click', () => {
+  if (!last) return; shown = !shown;
+  $('dwho').textContent = shown ? last.name + (last.group ? ' · ' + last.group : '') : '';
+  $('dshow').textContent = shown ? 'ซ่อนชื่อ' : 'ดูชื่อ';
+});
+$('dundo').addEventListener('click', async () => {
+  const w = [...S.winners].reverse().find(x => !x.skipped); if (!w) return;
+  const b = $('dundo');
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'ยืนยันข้ามเลข ' + w.number + '?'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'ข้าม (ไม่อยู่ในงาน)'; }, 4000); return; }
+  b.dataset.arm = ''; b.textContent = 'ข้าม (ไม่อยู่ในงาน)';
+  try { S = await api('skipWin'); last = null; $('dnum').textContent = '----'; $('dwho').textContent = 'ข้ามเลข ' + w.number + ' แล้ว กดสุ่มใหม่ได้เลย'; paintDraw(); } catch (e) { $('derr').textContent = e.message; }
+});
+addEventListener('keydown', e => { if (!$('v-draw').classList.contains('hidden') && (e.code === 'Space' || e.code === 'Enter') && e.target === document.body) { e.preventDefault(); $('dgo').click(); } });
+
+// ---------- ผู้ดูแล ----------
+async function openAdmin() {
+  show('admin'); $('aerr').textContent = '';
+  try { S = await api('state'); paintAdmin(); } catch (e) { $('aerr').textContent = e.message; }
+}
+function paintAdmin() {
+  const on = S.attendees.filter(a => a.onSite === 'ใช่').length;
+  $('sCount').textContent = S.attendees.length; $('sOn').textContent = `ยืนยันตำแหน่งในงาน ${on} คน`;
+  const totalQty = S.prizes.reduce((s, p) => s + p.qty, 0);
+  $('sWin').textContent = S.winners.filter(w => !w.skipped).length; $('sPrize').textContent = `รางวัลทั้งหมด ${totalQty} ชิ้น`;
+  const v = S.venue || {};
+  $('venueTxt').textContent = v.set ? `ตั้งไว้ที่ ${(+v.lat).toFixed(5)}, ${(+v.lng).toFixed(5)} รัศมี ${v.radius} ม.` : 'ยังไม่ได้ตั้งจุดจัดงาน ระบบจึงยังตรวจไม่ได้ว่าใครอยู่ในงาน';
+  if (v.radius) $('vrad').value = v.radius;
+  $('ptb').innerHTML = remaining().map(p => `<tr><td class="n">${p.order}</td><td>${esc(p.name)}</td><td class="n">${p.qty}</td><td class="n">${p.qty - p.left}</td><td>${esc(p.sponsor)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">ยังไม่มีรางวัล โหลดแม่แบบแล้วอัปโหลดได้เลย</td></tr>';
+  paintAtt();
+  $('wtb').innerHTML = S.winners.slice().reverse().map(w => `<tr><td class="n">${esc(w.number)}</td><td>${esc(w.name)}</td><td>${esc(w.prize)}</td><td>${w.skipped ? 'ข้าม (ไม่อยู่)' : 'ได้รางวัล'}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">ยังไม่มี</td></tr>';
+  $('regPill').textContent = S.regOpen ? 'เปิดรับอยู่' : 'ปิดอยู่'; $('regPill').className = 'pill ' + (S.regOpen ? 'on' : 'off');
+  $('regBtn').textContent = S.regOpen ? 'ปิดรับลงทะเบียน' : 'เปิดรับลงทะเบียน';
+}
+function paintAtt() {
+  const q = $('aq').value.trim().toLowerCase();
+  const rows = S.attendees.filter(a => !q || a.name.toLowerCase().includes(q) || a.number.includes(q));
+  $('atb').innerHTML = rows.map(a => `<tr><td class="n">${esc(a.number)}</td><td>${esc(a.name)}</td><td>${esc(a.group)}</td><td>${esc(a.onSite)}</td><td class="n">${esc(a.dist)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">ยังไม่มีผู้ลงทะเบียน</td></tr>';
+}
+$('aq').addEventListener('input', paintAtt);
+$('regBtn').addEventListener('click', async () => {
+  $('regBtn').disabled = true; $('aerr').textContent = '';
+  try { S = await api('setRegOpen', { open: !S.regOpen }); paintAdmin(); } catch (e) { $('aerr').textContent = e.message; }
+  $('regBtn').disabled = false;
+});
+$('arefresh').addEventListener('click', openAdmin);
+$('vset').addEventListener('click', async () => {
+  $('vset').disabled = true; $('aerr').textContent = '';
+  const p = await getPos();
+  if (!p) { $('aerr').textContent = 'ขอตำแหน่งไม่ได้ กรุณาอนุญาตตำแหน่งในเบราว์เซอร์'; $('vset').disabled = false; return; }
+  try { const r = await api('setVenue', { lat: p.lat, lng: p.lng, radius: Number($('vrad').value) || 300 }); S.venue = r.venue; paintAdmin(); } catch (e) { $('aerr').textContent = e.message; }
+  $('vset').disabled = false;
+});
+// แม่แบบรางวัล (มี BOM เพื่อให้ Excel อ่านภาษาไทยได้)
+const TPL = '﻿ชื่อรางวัล,จำนวน,ผู้สนับสนุน\nพัดลมตั้งพื้น,2,ผู้อำนวยการ\nบัตรของขวัญ 500 บาท,5,สมาคมผู้ปกครอง\nหม้อหุงข้าว,1,\n';
+$('ptpl').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(TPL);
+let pending = [];
+$('pfile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return; $('aerr').textContent = '';
+  try {
+    let rows;
+    if (/\.xlsx?$/i.test(f.name)) {
+      if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      const wb = XLSX.read(await f.arrayBuffer()); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false });
+    } else rows = parseCSV((await f.text()).replace(/^﻿/, ''));
+    const head = (rows[0] || []).map(x => String(x || '').trim());
+    const iN = head.findIndex(h => /ชื่อรางวัล|รางวัล|name|prize/i.test(h)), iQ = head.findIndex(h => /จำนวน|qty|quantity/i.test(h)), iS = head.findIndex(h => /สนับสนุน|sponsor/i.test(h));
+    if (iN < 0) throw new Error('ไม่พบคอลัมน์ "ชื่อรางวัล" กรุณาใช้แม่แบบ');
+    pending = rows.slice(1).map(r => ({ name: String(r[iN] || '').trim(), qty: iQ < 0 ? 1 : (parseInt(r[iQ]) || 1), sponsor: iS < 0 ? '' : String(r[iS] || '').trim() })).filter(x => x.name);
+    if (!pending.length) throw new Error('ไฟล์ไม่มีรายการรางวัล');
+    $('pprevTxt').textContent = `พบ ${pending.length} รายการ รวม ${pending.reduce((s, x) => s + x.qty, 0)} ชิ้น: ` + pending.slice(0, 5).map(x => x.name).join(', ') + (pending.length > 5 ? ' ...' : '');
+    $('pprev').classList.remove('hidden');
+  } catch (err) { $('aerr').textContent = 'อ่านไฟล์ไม่ได้: ' + err.message; }
+  e.target.value = '';
+});
+async function sendPrizes(mode) { try { S = await api('setPrizes', { prizes: pending, mode }); pending = []; $('pprev').classList.add('hidden'); paintAdmin(); } catch (e) { $('aerr').textContent = e.message; } }
+$('preplace').addEventListener('click', () => sendPrizes('replace'));
+$('pappend').addEventListener('click', () => sendPrizes('append'));
+$('pcancel').addEventListener('click', () => { pending = []; $('pprev').classList.add('hidden'); });
+function parseCSV(t) {
+  const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); out.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); out.push(row); }
+  return out;
+}
+
+// ---------- หน้าปกจอใหญ่ ----------
+let coverTimer = null;
+function openCover() {
+  show('cover');
+  $('cvTitle').textContent = EVENT_NAME;
+  const url = location.origin + location.pathname;
+  $('cvUrl').textContent = url.replace(/^https?:\/\//, '');
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), c = $('cvQR'), g = c.getContext('2d'), cell = Math.floor(600 / (n + 4)), off = (600 - cell * n) / 2;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 600); g.fillStyle = '#2a1215';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
+  const tick = async () => { try { const r = await api('config'); $('cvCount').textContent = r.count ?? 0; $('cvSt').textContent = r.regOpen ? 'เปิดรับลงทะเบียนแล้ว' : 'ยังไม่เปิดรับลงทะเบียน'; $('cvSt').className = 'st ' + (r.regOpen ? 'on' : 'off'); } catch (e) {} };
+  tick(); clearInterval(coverTimer); coverTimer = setInterval(tick, 15000);
+}
+
+// ---------- ลายไทยสำหรับพื้นหลัง (SVG) ----------
+(() => {
+  const prajam = (col, op) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='${col}' stroke='${col}' opacity='${op}'><g transform='translate(30 30)'><path d='M0-22L22 0 0 22-22 0Z' fill='none' stroke-width='1.4'/><path d='M0-4Q7-10 0-18Q-7-10 0-4ZM0 4Q7 10 0 18Q-7 10 0 4ZM-4 0Q-10 7-18 0Q-10-7-4 0ZM4 0Q10 7 18 0Q10-7 4 0Z' stroke='none'/><circle r='3' stroke='none'/></g><g stroke='none'><circle cx='0' cy='0' r='3'/><circle cx='60' cy='0' r='3'/><circle cx='0' cy='60' r='3'/><circle cx='60' cy='60' r='3'/></g></g></svg>`;
+  const kranok = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'><path d='M0 0H44V4L22 22 0 4Z' fill='#ffd200'/><path d='M14 4H30L22 13Z' fill='#b3122e'/><circle cx='22' cy='17.5' r='1.6' fill='#b3122e'/></svg>`;
+  const orn = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -13 26 26'><path d='M0-12L12 0 0 12-12 0Z' fill='#fffaf0' stroke='#e9b949' stroke-width='1.6'/><path d='M0-2Q4-5 0-9Q-4-5 0-2ZM0 2Q4 5 0 9Q-4 5 0 2ZM-2 0Q-5 4-9 0Q-5-4-2 0ZM2 0Q5 4 9 0Q5-4 2 0Z' fill='#b3122e'/></svg>`;
+  const u = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  const st = document.documentElement.style;
+  st.setProperty('--pat-gold', u(prajam('#ffd200', 0.13)));
+  st.setProperty('--pat-red', u(prajam('#b3122e', 0.07)));
+  st.setProperty('--kranok', u(kranok));
+  st.setProperty('--orn', u(orn));
+})();
+
+route();
+}
+</script>
+</body>
+</html>
