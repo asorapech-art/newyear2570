@@ -167,7 +167,22 @@ body.fs #draw .crest{margin-top:0}
 #draw.withgrid .big{font-size:clamp(80px,12vw,20vh)}
 #draw.hasgrid .crest{height:8vh}#draw.hasgrid .prize{font-size:clamp(20px,3vw,5vh)}#draw.hasgrid .who{font-size:clamp(20px,2.6vw,4.5vh);min-height:0}
 #draw .big{font-size:clamp(110px,24vw,36vh)}#draw .crest{height:12vh}#draw .prize{font-size:clamp(22px,3.6vw,5.5vh)}#draw .who{font-size:clamp(22px,3.4vw,5.5vh)}
-#draw .ctl{margin-top:16px}#draw .wins{margin-top:16px}
+#draw .ctl{margin-top:16px;flex-direction:column;align-items:center;gap:1.4vh}#draw .wins{margin-top:16px}
+/* ปุ่มสุ่มหลัก: กลางจอ ใหญ่ แยกจากปุ่มอื่น */
+#draw #dgo{min-width:min(86vw,max(320px,28vw));min-height:max(78px,9vh);padding:1vh 4vw;font-size:max(28px,3.8vh);font-weight:700;border-radius:999px;border:4px solid #fff3b0;box-shadow:0 .9vh 0 #a06a00,0 0 5vh #ffd20080;transition:transform .08s,box-shadow .08s}
+#draw #dgo:not([disabled]):hover{filter:brightness(1.06)}
+#draw #dgo:not([disabled]):active{transform:translateY(.7vh);box-shadow:0 .2vh 0 #a06a00,0 0 3vh #ffd20080}
+#draw #dgo[disabled]{opacity:.5;box-shadow:none}
+#draw .ctl2{display:flex;flex-wrap:wrap;justify-content:center;gap:max(36px,4vw);margin-top:2.6vh;padding-top:1.6vh;border-top:1px dashed #ffd20055}
+#draw .ctl2 .btn{font-size:max(14px,.85vw);min-height:max(40px,2.3vw);padding:6px 18px;opacity:.85}
+body.drawing #topnav{top:10px;bottom:auto}
+body.drawing:not(.fs) #draw .dset{top:calc(max(42px,2.4vw) + 34px)}
+body.drawing:not(.fs) #draw .crest{margin-top:calc(max(42px,2.4vw) * 2 + 64px)}
+#draw{justify-content:flex-start;padding-top:44px;padding-bottom:24px}
+body.fs #draw{justify-content:center}
+#draw .big{font-size:clamp(100px,20vw,30vh)}#draw .crest{height:10vh}#draw .who{min-height:0}#draw .who:empty{display:none}
+#draw.withgrid .big{font-size:clamp(70px,10vw,16vh)}
+body.fs #draw .ctl2 .btn{opacity:.55}body.fs #draw .ctl2 .btn:hover{opacity:1}
 /* ส่งรูปขึ้นจอ */
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .plan{margin:0;border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;gap:2px;position:relative}
@@ -382,9 +397,11 @@ body.fs #morenav{display:none!important}
     <div class="ctl">
       <select id="dsel" aria-label="เลือกรางวัล"></select>
       <button class="btn gold" id="dgo">สุ่ม</button>
-      <button class="btn ghost hidden" id="d2"></button>
-      <button class="btn ghost" id="dshow">ดูชื่อ</button>
-      <button class="btn ghost" id="dundo">ข้าม (ไม่อยู่ในงาน)</button>
+      <div class="ctl2">
+        <button class="btn ghost hidden" id="d2"></button>
+        <button class="btn ghost" id="dshow">ดูชื่อ</button>
+        <button class="btn ghost" id="dundo">ข้าม (ไม่อยู่ในงาน)</button>
+      </div>
     </div>
     <div class="opts" id="dhint"></div>
     <div id="derr" class="err" style="color:#ffd27a"></div>
@@ -1341,12 +1358,14 @@ function paintGrid() {
 }
 $('dsel').addEventListener('change', () => { plainChosen = $('dsel').value === ''; if (DS.mode === 'batch') DS.n = Math.max(1, (remaining().find(p => p.name === $('dsel').value) || {}).left || 1); last = null; grid = []; paintDraw(); $('dprize').textContent = $('dsel').value; });
 
+let coolUntil = 0; // กันกดสุ่มซ้ำทันทีหลังประกาศผล
 async function primary() {
-  if (busy) return; SND.unlock();
+  if (busy || Date.now() < coolUntil) return; SND.unlock();
   $('derr').textContent = ''; busy = true; paintDraw();
   try { await ({ pick: doPick, prizeFirst: doPrizeFirst, people: doPeople, batch: doBatch, final: doFinal })[DS.mode](); }
   catch (e) { $('derr').textContent = e.message; $('dnum').classList.remove('rolling'); closeOverlay(); }
-  busy = false; paintDraw();
+  busy = false; coolUntil = Date.now() + 1500; paintDraw();
+  $('dgo').disabled = true; setTimeout(() => { if (!busy) $('dgo').disabled = DS.mode === 'people' && cPhase === 'prize' && !cCur; }, 1500);
 }
 $('dgo').addEventListener('click', primary);
 
@@ -1402,6 +1421,9 @@ function focusCur() {
 }
 $('d2').addEventListener('click', () => {
   if (busy) return;
+  // กดครั้งแรกเพื่อเตรียม กดซ้ำภายใน 4 วินาทีเพื่อยืนยัน กันกดพลาด
+  const b = $('d2'); if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.dataset.label = b.textContent; b.textContent = 'แตะอีกครั้งเพื่อยืนยัน'; setTimeout(() => { if (b.dataset.arm === '1') { b.dataset.arm = ''; b.textContent = b.dataset.label; } }, 4000); return; }
+  b.dataset.arm = '';
   if (cPhase === 'people') { cPhase = 'prize'; grid = pendingList().map(w => ({ ...w, state: 'wait' })); cCur = grid[0] ? grid[0].id : ''; focusCur(); }
   else { cPhase = 'people'; cCur = ''; grid = []; $('dnum').textContent = '----'; $('dwho').textContent = ''; }
   paintDraw();
