@@ -97,6 +97,7 @@ body.fs{padding-bottom:0}
 #topnav a.on{background:var(--yel);color:#5c0716}
 #topnav button{background:#ffffff1a;color:#fff}
 body.fs #topnav,body.fs #mockbar{display:none!important}
+body.walling #topnav{bottom:auto;top:12px;left:12px;transform:none;opacity:.35;transition:opacity .3s}body.walling #topnav:hover,body.walling #topnav:focus-within{opacity:1}
 #draw .btn,#draw select{font-size:max(16px,1.1vw);min-height:max(48px,3vw)}
 @media(max-width:420px){#topnav a,#topnav button{padding:6px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -165,6 +166,64 @@ body.fs #draw .crest{margin-top:0}
 #draw.hasgrid .crest{height:8vh}#draw.hasgrid .prize{font-size:clamp(20px,3vw,5vh)}#draw.hasgrid .who{font-size:clamp(20px,2.6vw,4.5vh);min-height:0}
 #draw .big{font-size:clamp(110px,24vw,36vh)}#draw .crest{height:12vh}#draw .prize{font-size:clamp(22px,3.6vw,5.5vh)}#draw .who{font-size:clamp(22px,3.4vw,5.5vh)}
 #draw .ctl{margin-top:16px}#draw .wins{margin-top:16px}
+/* ส่งรูปขึ้นจอ */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.plan{margin:0;border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;gap:2px;position:relative}
+.plan input{position:absolute;opacity:0;pointer-events:none}
+.plan b{font-family:Kanit;font-size:17px;color:var(--red2)}.plan span{font-family:Kanit;font-size:28px;color:var(--red);line-height:1.1}
+.plan:has(input:checked){border-color:var(--red);background:#fff3c4;box-shadow:0 0 0 3px #ffd20088}
+.pay{text-align:center;background:#fff;border:2px dashed var(--gold);border-radius:12px;padding:16px;margin-top:8px}
+.pay canvas{width:min(250px,66vw);height:auto;display:block;margin:8px auto}
+.pay .amt{font-family:Kanit;font-size:22px}.pay .amt b{font-size:40px;color:var(--red)}
+.paynote{background:#fff3c4;border-radius:8px;padding:8px 10px;margin:0 0 6px}
+.linkbtn{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:4px}
+.phprev{position:relative;margin-top:12px;aspect-ratio:16/9;background:#2b030b;border-radius:10px;overflow:hidden}
+.phprev .pb{position:absolute;inset:-8%;background:center/cover;filter:blur(14px) brightness(.6)}
+.phprev img{position:absolute;inset:6% 8% 16%;width:84%;height:78%;object-fit:contain}
+.phprev .bar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#8e0a1d,#c8102e);border-top:2px solid var(--yel);color:#fff;font-size:12px;padding:3px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wst{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;gap:12px;align-items:center}
+.wst img{width:84px;height:48px;object-fit:cover;border-radius:6px;background:#000}
+.wst b{font-family:Kanit}
+.badge{display:inline-block;padding:1px 9px;border-radius:10px;font-size:13px;font-weight:600;background:#d0213f;color:#fff;vertical-align:middle}
+.badge.ok{background:#1f7a3a}.badge.gr{background:#777}.badge.go{background:#e9b949;color:#3a1a00}
+.card h4{font-family:Kanit;color:var(--red2);font-size:18px;margin:20px 0 4px}
+.wq .it{display:grid;grid-template-columns:200px 1fr;gap:14px;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.wq .it>img{width:200px;height:112px;object-fit:contain;border-radius:8px;background:#000}
+.wq .slip img{display:block;max-width:300px;width:100%;margin-top:8px;border-radius:8px;border:1px solid var(--line)}
+.wq .row .btn{min-height:40px;padding:6px 14px}
+.wq input{min-height:40px;padding:6px 10px;max-width:260px}
+@media (max-width:560px){.wq .it{grid-template-columns:1fr}.wq .it>img{width:100%;height:auto;aspect-ratio:16/9}}
+.bgl{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.bgl div{position:relative}.bgl img{width:160px;height:90px;object-fit:cover;border-radius:8px;display:block;background:#000}
+.bgl button{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border:0;border-radius:6px;padding:2px 8px;cursor:pointer}
+/* จอรูป */
+#wall{position:fixed;inset:0;background:#2b030b;overflow:hidden;color:#fff;font-family:Sarabun,sans-serif;z-index:1}
+.wdef{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:var(--pat-gold) repeat,radial-gradient(ellipse at 50% 40%,#c8183a,#5c0716);background-size:96px,auto;font-family:Kanit;text-align:center;transition:filter .8s}
+.wdef img{height:32vh;filter:drop-shadow(0 1vh 2vh #0007)}.wdef h1{font-size:10vh;color:var(--yel);text-shadow:0 .6vh 0 #0004}.wdef small{font-size:4vh}
+.wbg{position:absolute;inset:-3%;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1.6s,filter .8s}
+.wbg.on{opacity:1;animation:kb 24s linear forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+#wall.showing .wbg,#wall.showing .wdef{filter:blur(22px) brightness(.5)}
+.wshow{position:absolute;inset:0}
+.wblur{position:absolute;inset:-8%;background:center/cover;filter:blur(46px) brightness(.55) saturate(1.3);opacity:.75}
+.wphoto{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-1.2deg);background:#fff;padding:1.1vh;border-radius:1.4vh;box-shadow:0 2vh 7vh #000b,0 0 0 .5vh #ffd200;animation:wpIn 1.1s cubic-bezier(.2,1.4,.4,1)}
+.wphoto img{display:block;max-width:86vw;max-height:74vh;border-radius:.7vh}
+.wphoto.wob{animation:wpIn 1.1s cubic-bezier(.2,1.4,.4,1),wob 6s 1.1s ease-in-out infinite}
+@keyframes wpIn{from{transform:translate(-50%,-50%) scale(.25) rotate(-14deg);opacity:0}}
+@keyframes wob{0%,100%{transform:translate(-50%,-50%) rotate(-1.2deg)}50%{transform:translate(-50%,-51%) rotate(1deg)}}
+.wtag{position:absolute;left:-2.2vh;top:-3.4vh;background:linear-gradient(#e01a3c,#9e0b1f);color:var(--yel);font-family:Kanit;font-weight:700;font-size:3.2vh;padding:.6vh 2vh;border-radius:1vh;border:.35vh solid var(--yel);transform:rotate(-7deg);box-shadow:0 .8vh 2vh #0006;white-space:nowrap}
+.wbar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#8e0a1df0,#c8102ef0,#8e0a1df0);border-top:.45vh solid var(--yel);padding:1.2vh 3vw 1.8vh;font-family:Sarabun,sans-serif;font-size:max(32px,2.963vh);line-height:1.35;text-align:center}
+.wtxt{display:flex;gap:.8em;align-items:baseline;justify-content:center;flex-wrap:wrap}
+.wtxt small{font-size:.72em;color:#ffe9a6}
+.wprog{position:absolute;left:0;right:0;bottom:0;height:.6vh;background:#0005}.wprog i{display:block;height:100%;width:0;background:var(--yel)}
+.wfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wfx i{position:absolute;bottom:-12vh;background:center/contain no-repeat;animation:floatUp linear infinite;opacity:0}
+.wfx i.tw{bottom:auto;animation:twinkle ease-in-out infinite}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}8%{opacity:1}100%{transform:translateY(-125vh) rotate(var(--r,200deg));opacity:.85}}
+@keyframes twinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
+.wqr{position:absolute;right:2vw;top:2.4vh;background:#fffaf0;color:var(--red2);border:.4vh solid var(--yel);border-radius:1.6vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;display:flex;gap:1.2vh;align-items:center;font-family:Kanit;box-shadow:0 1vh 3vh #0006;z-index:3;line-height:1.2}
+.wqr canvas{width:15vh;height:15vh;display:block}.wqr b{display:block;font-size:3vh}.wqr span{display:block;font-size:2.2vh;color:var(--red)}.wqr small{display:block;font-size:1.8vh;color:#7a5a4a;margin-top:.5vh}
+#wall.showing .wqr{transform:scale(.8);transform-origin:top right}
 </style>
 </head>
 <body>
@@ -172,6 +231,8 @@ body.fs #draw .crest{margin-top:0}
   <a href="#register" data-v="register">ลงทะเบียน</a>
   <a href="#cover" data-v="cover">ขึ้นจอ</a>
   <a href="#draw" data-v="draw">สุ่ม</a>
+  <a href="#photo" data-v="photo">ส่งรูป</a>
+  <a href="#wall" data-v="wall">จอรูป</a>
   <a href="#admin" data-v="admin">ผู้ดูแล</a>
   <button type="button" id="fsBtn" title="กด F ได้เช่นกัน">⛶ เต็มจอ</button>
 </nav>
@@ -242,6 +303,59 @@ body.fs #draw .crest{margin-top:0}
   </div>
 </section>
 
+<!-- ===== ส่งรูปขึ้นจอ (ผู้ร่วมงาน) ===== -->
+<section id="v-photo" class="hidden">
+  <header class="top"><img class="crest" src="crest.png" alt=""><small>โรงเรียนนางรอง</small><h1>ส่งรูปขึ้นจอใหญ่</h1></header>
+  <main>
+    <div id="phMine" class="card hidden" style="margin-bottom:18px"><h3>รูปที่ส่งแล้ว</h3><div id="phList"></div></div>
+    <div id="phClosed" class="card closed hidden"><h2>ยังไม่เปิดรับรูป</h2><p class="mut">ลองใหม่อีกครั้งระหว่างงาน</p></div>
+    <form id="phf" class="card hidden" novalidate>
+      <h3>1. เลือกรูป</h3>
+      <div class="notice" style="margin-top:6px">แนะนำ<strong>ภาพแนวนอน</strong> (ภาพกว้างกว่าสูง) จะขึ้นจอได้เต็มและสวยที่สุด</div>
+      <label class="btn ghost full">เลือกรูปจากเครื่อง<input id="phFile" type="file" accept="image/*" class="hidden"></label>
+      <div id="phPrev" class="phprev hidden"><div class="pb" id="phPrevBg"></div><img id="phImg" alt="ตัวอย่างเมื่อขึ้นจอ"><div class="bar" id="phPrevTxt"></div></div>
+      <p id="phWarn" class="mut"></p>
+      <label for="phName">ชื่อผู้ส่ง</label><input id="phName" type="text" maxlength="40" autocomplete="name" placeholder="เช่น ครูสมใจ ม.4/2">
+      <label for="phText">ข้อความบนแถบด้านล่าง <span class="mut">(ไม่เกิน 100 ตัวอักษร)</span></label><input id="phText" type="text" maxlength="100" placeholder="สวัสดีปีใหม่ 2570 ขอให้มีความสุขมาก ๆ">
+      <h3 style="margin-top:22px">2. เลือกเวลาขึ้นจอ</h3>
+      <div class="plans">
+        <label class="plan"><input type="radio" name="phPlan" value="60" checked><b>1 นาที</b><span>5 บาท</span></label>
+        <label class="plan"><input type="radio" name="phPlan" value="90"><b>1 นาที 30 วินาที</b><span>10 บาท</span></label>
+      </div>
+      <h3 style="margin-top:22px">3. โอนผ่านพร้อมเพย์</h3>
+      <div class="pay">
+        <p class="paynote">ค่าบริการขึ้นจอเป็น<strong>ค่าตอบแทนผู้พัฒนาโปรแกรม</strong> ไม่ใช่เงินของโรงเรียน</p>
+        <canvas id="ppQR" width="520" height="520" aria-label="QR พร้อมเพย์"></canvas>
+        <div class="amt">ยอดโอน <b id="ppAmt">5</b> บาท</div>
+        <div>พร้อมเพย์ <b id="ppNo"></b> <button type="button" class="linkbtn" id="ppCopy">คัดลอก</button><br>ชื่อบัญชี <b id="ppName"></b></div>
+        <p class="mut" style="margin:8px 0 0">ใช้มือถือเครื่องนี้? กด "บันทึก QR" แล้วเปิดแอปธนาคาร เลือกสแกนจากรูปภาพ ตรวจชื่อบัญชีให้ตรงก่อนโอน</p>
+        <a class="btn ghost" id="ppSave" download="promptpay.png" style="margin-top:8px">บันทึก QR</a>
+      </div>
+      <h3 style="margin-top:22px">4. แนบสลิปการโอน</h3>
+      <label class="btn ghost full">เลือกรูปสลิป<input id="phSlip" type="file" accept="image/*" class="hidden"></label>
+      <p id="phSlipTxt" class="mut"></p>
+      <div class="notice">ผู้ดูแลจะตรวจสลิปและรูปก่อนขึ้นจอ รูปขึ้นตามลำดับคิว รูปที่ไม่เหมาะสมจะไม่ได้ขึ้นจอ</div>
+      <div id="pherr" class="err" role="alert"></div>
+      <button id="phBtn" class="btn full" type="submit">ส่งรูปขึ้นจอ</button>
+    </form>
+  </main>
+</section>
+
+<!-- ===== จอรูป ===== -->
+<section id="v-wall" class="hidden">
+  <div id="wall">
+    <div class="wdef" id="wdef"><img src="crest.png" alt=""><h1>สวัสดีปีใหม่ 2570</h1><small>โรงเรียนนางรอง</small></div>
+    <div class="wbg" id="wbgA"></div><div class="wbg" id="wbgB"></div>
+    <div id="wshow" class="wshow hidden">
+      <div class="wblur" id="wblur"></div>
+      <div class="wfx" id="wfx"></div>
+      <div class="wphoto" id="wphoto"><img id="wimg" alt=""><span class="wtag">สวัสดีปีใหม่ 2570</span></div>
+      <div class="wbar"><div class="wtxt"><span id="wtext"></span><small id="wname"></small></div><div class="wprog"><i id="wprog"></i></div></div>
+    </div>
+    <div class="wqr"><canvas id="wqrc" width="330" height="330"></canvas><div><b>ส่งรูปขึ้นจอ</b><span>สแกนเลย</span><small>1 นาที 5 บาท<br>1 นาที 30 วิ 10 บาท</small></div></div>
+  </div>
+</section>
+
 <!-- ===== หน้าปกจอใหญ่ ===== -->
 <section id="v-cover" class="hidden">
   <div id="cover">
@@ -304,6 +418,22 @@ body.fs #draw .crest{margin-top:0}
       <h3>ผู้ได้รางวัล</h3>
       <div class="scroll"><table><thead><tr><th>เลข</th><th>ชื่อ</th><th>รางวัล</th><th>สถานะ</th></tr></thead><tbody id="wtb"></tbody></table></div>
     </div>
+    <div class="card" style="margin-top:16px" id="wallCard">
+      <h3>รูปขึ้นจอ</h3>
+      <div class="row"><span id="wallPill" class="pill off">ปิดรับรูป</span><button class="btn" id="wallBtn">เปิดรับรูป</button><a class="btn ghost" href="#wall">เปิดจอรูป</a><a class="btn ghost" href="#photo">หน้าส่งรูป</a></div>
+      <p class="mut" id="wallSum"></p>
+      <h4>รอตรวจ <span id="wqN" class="badge hidden"></span></h4>
+      <p class="mut">เทียบสลิปกับรายการเงินเข้าในแอปธนาคารก่อนกดอนุมัติ ระบบเตือนเมื่อพบสลิปซ้ำ</p>
+      <div id="wq" class="wq"></div>
+      <h4>พื้นหลังจอ (สไลด์โชว์)</h4>
+      <div class="row"><label class="btn" style="margin:0">อัปโหลดพื้นหลัง (เลือกได้หลายรูป)<input id="bgFile" type="file" accept="image/*" multiple class="hidden"></label>
+        <span>เปลี่ยนรูปทุก <input id="bgSecs" type="number" min="3" max="120" style="width:90px;display:inline-block"> วินาที</span></div>
+      <p id="bgMsg" class="mut"></p>
+      <div id="bgl" class="bgl"></div>
+      <h4>คิวและประวัติ</h4>
+      <div class="scroll"><table><thead><tr><th>เวลา</th><th>ผู้ส่ง</th><th>ข้อความ</th><th>เวลาขึ้นจอ</th><th>ยอด</th><th>สถานะ</th></tr></thead><tbody id="wtb2"></tbody></table></div>
+      <p id="werr" class="err"></p>
+    </div>
     <div class="card" style="margin-top:16px;border-color:#d0213f">
       <h3>ล้างข้อมูล</h3>
       <p class="mut">ลบแล้วกู้คืนไม่ได้ ใช้ตอนล้างข้อมูลทดสอบก่อนวันงาน พิมพ์คำว่า <strong>ยืนยัน</strong> ในช่องก่อน แล้วจึงกดปุ่ม</p>
@@ -312,6 +442,7 @@ body.fs #draw .crest{margin-top:0}
         <button class="btn" data-clear="attendees" disabled>ล้างรายชื่อผู้ลงทะเบียน (และผลการสุ่ม)</button>
         <button class="btn" data-clear="prizes" disabled>ล้างรางวัล</button>
         <button class="btn ghost" data-clear="winners" disabled>ล้างผลการสุ่มอย่างเดียว</button>
+        <button class="btn ghost" data-clear="wall" disabled>ล้างรายการรูปขึ้นจอ</button>
       </div>
       <p id="cmsg" class="mut"></p>
     </div>
@@ -345,7 +476,7 @@ try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {}
 // ---------- API ----------
 async function api(action, data = {}) {
   const body = Object.assign({ action }, data);
-  if (['state','draw','drawMany','drawPrize','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
+  if (['state','draw','drawMany','drawPrize','wallAdmin','wallSlip','wallReview','wallShow','wallDone','setWallOpen','bgAdd','bgDel','setBgSecs','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
   if (MOCK) return mockApi(body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   const j = await r.json();
@@ -365,7 +496,32 @@ function mockApi(p) {
     case 'config': return { ok: true, venue: db.venue, regOpen: !!db.regOpen, count: db.att.length };
     case 'setRegOpen': admin(); if (p.open && !db.venue.set) throw new Error('ตั้งจุดจัดงานก่อนเปิดรับลงทะเบียน'); db.regOpen = !!p.open; save(); return state();
     case 'clearData': admin(); if (p.confirm !== 'ยืนยัน') throw new Error('ต้องพิมพ์คำว่า ยืนยัน ก่อน');
-      if (p.what === 'attendees') { db.att = []; db.wins = []; } else if (p.what === 'prizes') db.prizes = []; else if (p.what === 'winners') db.wins = []; save(); return state();
+      if (p.what === 'attendees') { db.att = []; db.wins = []; } else if (p.what === 'prizes') db.prizes = []; else if (p.what === 'winners') db.wins = []; else if (p.what === 'wall') db.wall = { open: false, items: [], bgs: [], bgSecs: 8 }; save(); return state();
+    case 'wallInfo': return { ok: true, open: !!(db.wall && db.wall.open), plans: { 60: 5, 90: 10 } };
+    case 'wallSubmit': case 'wallStatus': case 'wallAdmin': case 'wallSlip': case 'wallReview': case 'wallShow': case 'wallDone': case 'setWallOpen': case 'bgAdd': case 'bgDel': case 'setBgSecs': {
+      const w = db.wall = db.wall || { open: false, items: [], bgs: [], bgSecs: 8 };
+      const st = () => { const refs = {}; w.items.forEach(x => { if (x.slipRef) refs[x.slipRef] = (refs[x.slipRef] || 0) + 1; }); return { ok: true, open: w.open, bgSecs: w.bgSecs, plans: { 60: 5, 90: 10 }, bgs: w.bgs, items: w.items.map(x => Object.assign({}, x, { slip: '', dupSlip: !!(x.slipRef && refs[x.slipRef] > 1) })) }; };
+      const find = () => { const x = w.items.find(i => i.id === p.id); if (!x) throw new Error('ไม่พบรายการ'); return x; };
+      const put = () => { try { localStorage.setItem('ny-mock', JSON.stringify(db)); } catch (e) { throw new Error('พื้นที่เก็บในโหมดทดลองเต็ม กด "ล้างข้อมูลทดลอง"'); } };
+      if (p.action === 'wallSubmit') {
+        if (!w.open) throw new Error('ขณะนี้ปิดรับรูปขึ้นจอ');
+        if (!p.name) throw new Error('กรุณากรอกชื่อผู้ส่ง'); const amount = { 60: 5, 90: 10 }[p.secs]; if (!amount) throw new Error('เลือกเวลาขึ้นจอ');
+        if (p.slipRef && w.items.some(x => x.slipRef === p.slipRef && x.status !== 'ไม่อนุมัติ')) throw new Error('สลิปนี้ถูกใช้ส่งรูปไปแล้ว');
+        const id = Math.random().toString(36).slice(2, 12);
+        w.items.push({ id, time: Date.now(), name: p.name, text: p.text || '', secs: p.secs, amount, photo: p.photo, slip: p.slip, slipRef: p.slipRef || '', status: 'รอตรวจ', start: 0, note: '' }); put(); return { ok: true, id };
+      }
+      if (p.action === 'wallStatus') { const x = w.items.find(i => i.id === p.id); if (!x) throw new Error('not_found'); const q = w.items.filter(i => i.status === 'อนุมัติ'); return { ok: true, item: { id: x.id, status: x.status, note: x.note, secs: x.secs, amount: x.amount }, ahead: x.status === 'อนุมัติ' ? q.indexOf(x) + (w.items.some(i => i.status === 'กำลังแสดง') ? 1 : 0) : 0 }; }
+      admin();
+      if (p.action === 'wallSlip') return { ok: true, data: find().slip };
+      if (p.action === 'wallReview') { const x = find(); x.status = p.approve ? 'อนุมัติ' : 'ไม่อนุมัติ'; if (p.note) x.note = p.note; }
+      if (p.action === 'wallShow') { const x = find(); x.status = 'กำลังแสดง'; x.start = Date.now(); }
+      if (p.action === 'wallDone') find().status = 'แสดงแล้ว';
+      if (p.action === 'setWallOpen') w.open = !!p.open;
+      if (p.action === 'bgAdd') w.bgs.push({ fileId: p.image, name: p.name || '' });
+      if (p.action === 'bgDel') w.bgs = w.bgs.filter(b => b.fileId !== p.fileId);
+      if (p.action === 'setBgSecs') w.bgSecs = Math.max(3, Math.min(120, parseInt(p.secs) || 8));
+      put(); return st();
+    }
     case 'skipWin': admin(); { const w = [...db.wins].reverse().find(x => !x.skipped && (!p.id || x.id === p.id)); if (w) { w.skipped = true; w.pending = false; } save(); return state(); }
     case 'register': {
       const email = String(p.email).trim().toLowerCase();
@@ -415,10 +571,12 @@ function hav(a1, o1, a2, o2) { const R = 6371000, r = x => x * Math.PI / 180, dA
 // ---------- routing ----------
 function show(v) { for (const s of document.querySelectorAll('section')) s.classList.toggle('hidden', s.id !== 'v-' + v);
   const nv = v === 'ticket' || v === 'login' ? (location.hash.slice(1) || 'register') : v;
-  for (const a of document.querySelectorAll('#topnav a')) a.classList.toggle('on', a.dataset.v === nv); document.body.classList.toggle('drawing', v === 'draw'); document.body.classList.toggle('covering', v === 'cover'); if (v !== 'cover') clearInterval(coverTimer); }
+  for (const a of document.querySelectorAll('#topnav a')) a.classList.toggle('on', a.dataset.v === nv); document.body.classList.toggle('drawing', v === 'draw'); document.body.classList.toggle('covering', v === 'cover'); document.body.classList.toggle('walling', v === 'wall'); if (v !== 'cover') clearInterval(coverTimer); if (v !== 'wall' && wallT) stopWall(); if (v !== 'admin') clearInterval(wallAdmT); if (v !== 'photo') clearInterval(phTimer); }
 function route() {
   const q = new URLSearchParams(location.search), h = location.hash.slice(1);
   if (h === 'cover') return openCover();
+  if (h === 'photo') return openPhoto();
+  if (h === 'wall') { if (!PIN) return show('login'); return openWall(); }
   if (h === 'draw' || h === 'admin') { if (!PIN) return show('login'); return h === 'draw' ? openDraw() : openAdmin(); }
   if (h !== 'register' && q.get('t')) return openTicket(q.get('t'));
   show('register'); checkOpen();
@@ -1102,6 +1260,7 @@ addEventListener('keydown', e => {
 async function openAdmin() {
   show('admin'); $('aerr').textContent = '';
   try { S = await api('state'); paintAdmin(); } catch (e) { $('aerr').textContent = e.message; }
+  loadWallAdmin(); clearInterval(wallAdmT); wallAdmT = setInterval(loadWallAdmin, 15000);
 }
 function paintAdmin() {
   const on = S.attendees.filter(a => a.onSite === 'ใช่').length;
@@ -1181,6 +1340,269 @@ function parseCSV(t) {
   if (cur || row.length) { row.push(cur); out.push(row); }
   return out;
 }
+
+// ---------- รูปขึ้นจอ ----------
+const PP_ID = '0853177992', PP_NAME = 'สรเพชร อาจเดช';
+const W_PLANS = { 60: 5, 90: 10 };
+const W_LABEL = { 60: '1 นาที', 90: '1 นาที 30 วินาที' };
+// พร้อมเพย์ QR (มาตรฐาน EMVCo/Thai QR) ใส่ยอดเงินให้อัตโนมัติ
+function crc16(s) { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
+function ppPayload(id, amount) {
+  const f = (t, v) => t + String(v.length).padStart(2, '0') + v;
+  const n = id.replace(/\D/g, ''), tgt = n.length >= 13 ? n : ('0000000000000' + n.replace(/^0/, '66')).slice(-13);
+  const type = n.length >= 15 ? '03' : n.length >= 13 ? '02' : '01';
+  const s = f('00', '01') + f('01', amount ? '12' : '11') + f('29', f('00', 'A000000677010111') + f(type, tgt)) + f('58', 'TH') + f('53', '764') + (amount ? f('54', amount.toFixed(2)) : '') + '6304';
+  return s + crc16(s);
+}
+function drawQR(c, text, dark = '#2a1215') {
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const S = c.width, n = qr.getModuleCount(), cell = Math.floor(S / (n + 4)), off = Math.floor((S - cell * n) / 2), g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, S, S); g.fillStyle = dark;
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
+}
+async function loadImg(file) {
+  const url = URL.createObjectURL(file);
+  try { const i = new Image(); i.src = url; await i.decode(); return i; } finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
+}
+function imgData(img, max, q) {
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return { url: c.toDataURL('image/jpeg', q), canvas: c };
+}
+let jsqrP = null;
+const loadJsQR = () => jsqrP || (jsqrP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'jsQR.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+// อ่าน QR บนสลิป (รหัสอ้างอิงการโอน) เพื่อกันสลิปซ้ำ
+async function readSlipQR(img) {
+  try {
+    await loadJsQR();
+    for (const max of [1400, 900, 2000]) {
+      const { canvas: c } = imgData(img, max, 1), d = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      const r = window.jsQR(d.data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
+      if (r && r.data) return r.data;
+    }
+  } catch (e) {}
+  return '';
+}
+const imgUrl = id => !id ? '' : id.startsWith('data:') ? id : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w2000';
+const fmtTime = t => t ? new Date(t).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
+
+// ----- หน้าส่งรูป -----
+let ph = { photo: '', slip: '', slipRef: '', slipChecked: false };
+let phTimer = null;
+const myWall = () => { try { return JSON.parse(localStorage.getItem('ny-wall') || '[]'); } catch (e) { return []; } };
+async function openPhoto() {
+  show('photo'); $('pherr').textContent = '';
+  $('ppNo').textContent = PP_ID.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); $('ppName').textContent = PP_NAME;
+  paintPP();
+  try { const r = await api('wallInfo'); $('phClosed').classList.toggle('hidden', !!r.open); $('phf').classList.toggle('hidden', !r.open); }
+  catch (e) { $('phClosed').classList.remove('hidden'); $('phf').classList.add('hidden'); }
+  pollMine(); clearInterval(phTimer); phTimer = setInterval(pollMine, 10000);
+}
+const plan = () => Number((document.querySelector('input[name=phPlan]:checked') || {}).value || 60);
+function paintPP() {
+  const amt = W_PLANS[plan()]; $('ppAmt').textContent = amt;
+  drawQR($('ppQR'), ppPayload(PP_ID, amt), '#0b2f5b');
+  const g = $('ppQR').getContext('2d'); g.fillStyle = '#0b2f5b'; g.font = '600 22px Kanit, sans-serif'; g.textAlign = 'center';
+  g.fillText(`พร้อมเพย์ ${amt} บาท`, 260, 510);
+  $('ppSave').href = $('ppQR').toDataURL('image/png');
+}
+for (const r of document.querySelectorAll('input[name=phPlan]')) r.addEventListener('change', paintPP);
+$('ppCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(PP_ID); $('ppCopy').textContent = 'คัดลอกแล้ว'; } catch (e) {} });
+const paintPrevTxt = () => { $('phPrevTxt').textContent = ($('phText').value.trim() || 'ข้อความของคุณ') + '  ·  ' + ($('phName').value.trim() || 'ชื่อผู้ส่ง'); };
+$('phText').addEventListener('input', paintPrevTxt); $('phName').addEventListener('input', paintPrevTxt);
+$('phFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return; $('pherr').textContent = '';
+  try {
+    const img = await loadImg(f), w = img.naturalWidth, h = img.naturalHeight;
+    ph.photo = imgData(img, MOCK ? 1280 : 1920, MOCK ? 0.75 : 0.86).url;
+    $('phImg').src = ph.photo; $('phPrevBg').style.backgroundImage = `url("${ph.photo}")`; $('phPrev').classList.remove('hidden'); paintPrevTxt();
+    $('phWarn').textContent = w >= h ? 'ภาพแนวนอน เหมาะกับจอ' : 'ภาพนี้เป็นแนวตั้ง จะขึ้นจอได้ แต่มีขอบด้านข้าง แนะนำภาพแนวนอน';
+  } catch (err) { $('pherr').textContent = 'เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น'; }
+});
+$('phSlip').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return; $('pherr').textContent = ''; $('phSlipTxt').textContent = 'กำลังอ่านสลิป...';
+  try {
+    const img = await loadImg(f);
+    ph.slip = imgData(img, 1200, 0.8).url; ph.slipRef = await readSlipQR(img); ph.slipChecked = true;
+    $('phSlipTxt').textContent = ph.slipRef ? '✓ แนบสลิปแล้ว (อ่านรหัสอ้างอิงในสลิปได้)' : '✓ แนบสลิปแล้ว (ไม่พบ QR ในสลิป ผู้ดูแลจะตรวจด้วยตา)';
+  } catch (err) { ph.slip = ''; $('phSlipTxt').textContent = ''; $('pherr').textContent = 'เปิดรูปสลิปไม่ได้'; }
+});
+$('phf').addEventListener('submit', async e => {
+  e.preventDefault(); $('pherr').textContent = '';
+  if (!ph.photo) return $('pherr').textContent = 'กรุณาเลือกรูป';
+  if (!$('phName').value.trim()) return $('pherr').textContent = 'กรุณากรอกชื่อผู้ส่ง';
+  if (!ph.slip) return $('pherr').textContent = 'กรุณาแนบสลิปการโอน';
+  const b = $('phBtn'); b.disabled = true; b.textContent = 'กำลังส่ง...';
+  try {
+    const r = await api('wallSubmit', { name: $('phName').value.trim(), text: $('phText').value.trim(), secs: plan(), photo: ph.photo, slip: ph.slip, slipRef: ph.slipRef });
+    const l = myWall(); l.unshift({ id: r.id, text: $('phText').value.trim() }); try { localStorage.setItem('ny-wall', JSON.stringify(l.slice(0, 20))); } catch (x) {}
+    ph = { photo: '', slip: '', slipRef: '' }; $('phf').reset(); $('phPrev').classList.add('hidden'); $('phWarn').textContent = ''; $('phSlipTxt').textContent = ''; paintPP();
+    await pollMine(); scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) { $('pherr').textContent = err.message === 'Failed to fetch' ? 'ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : err.message; }
+  b.disabled = false; b.textContent = 'ส่งรูปขึ้นจอ';
+});
+async function pollMine() {
+  if ($('v-photo').classList.contains('hidden')) return clearInterval(phTimer);
+  const l = myWall(); $('phMine').classList.toggle('hidden', !l.length); if (!l.length) return;
+  const rows = await Promise.all(l.slice(0, 6).map(x => api('wallStatus', { id: x.id }).then(r => ({ ...x, ...r.item, ahead: r.ahead })).catch(() => null)));
+  const st = w => w.status === 'รอตรวจ' ? '<span class="badge go">รอตรวจสลิป</span>'
+    : w.status === 'อนุมัติ' ? `<span class="badge ok">อนุมัติแล้ว</span> ${w.ahead ? `อีก ${w.ahead} รูปถึงคิวคุณ` : 'คิวถัดไป'}`
+    : w.status === 'กำลังแสดง' ? '<span class="badge ok">กำลังขึ้นจอ ดูที่จอเลย!</span>'
+    : w.status === 'แสดงแล้ว' ? '<span class="badge gr">ขึ้นจอแล้ว ขอบคุณครับ</span>'
+    : `<span class="badge">ไม่อนุมัติ</span> ${esc(w.note || 'ติดต่อผู้ดูแลหน้างาน')}`;
+  $('phList').innerHTML = rows.filter(Boolean).map(w => `<div class="wst"><div><b>${esc(w.text || 'รูปของคุณ')}</b><br>${esc(W_LABEL[w.secs] || '')} · ${w.amount || ''} บาท<br>${st(w)}</div></div>`).join('') || '<p class="mut">ตรวจสถานะไม่ได้</p>';
+}
+
+// ----- จอรูป -----
+let wallT = null, wallCur = null, wallEnd = 0, wallBg = { key: '', list: [], i: 0, t: null, layer: 0 }, wallRaf = 0, wallBusy = false;
+function openWall() {
+  show('wall');
+  drawQR($('wqrc'), location.origin + location.pathname + '#photo');
+  wallPoll(); clearInterval(wallT); wallT = setInterval(wallPoll, 5000);
+}
+function stopWall() { clearInterval(wallT); clearTimeout(wallBg.t); cancelAnimationFrame(wallRaf); wallT = null; wallCur = null; wallBg.key = ''; $('wall').classList.remove('showing'); $('wshow').classList.add('hidden'); }
+async function wallPoll() {
+  if (wallBusy) return; wallBusy = true;
+  try {
+    const st = await api('wallAdmin');
+    setBgs(st.bgs.map(b => imgUrl(b.fileId)), st.bgSecs);
+    const cur = st.items.find(x => x.status === 'กำลังแสดง');
+    if (cur) {
+      if (!wallCur || wallCur.id !== cur.id) startShow(cur, cur.start || Date.now());
+      if (Date.now() >= wallEnd) await endShow();
+    } else if (wallCur) { hideShow(); }
+    else {
+      const next = st.items.find(x => x.status === 'อนุมัติ');
+      if (next) { await api('wallShow', { id: next.id }); startShow(next, Date.now()); }
+    }
+  } catch (e) {}
+  wallBusy = false;
+}
+function setBgs(list, secs) {
+  const key = list.join('|') + secs; if (key === wallBg.key) return;
+  wallBg.key = key; wallBg.list = list; wallBg.secs = secs || 8; wallBg.i = 0; clearTimeout(wallBg.t);
+  $('wdef').classList.toggle('hidden', list.length > 0);
+  for (const l of [$('wbgA'), $('wbgB')]) l.classList.remove('on');
+  if (list.length) nextBg();
+}
+function nextBg() {
+  const L = wallBg.list; if (!L.length) return;
+  const show = wallBg.layer ? $('wbgB') : $('wbgA'), hide = wallBg.layer ? $('wbgA') : $('wbgB');
+  const url = L[wallBg.i % L.length]; wallBg.i++;
+  const im = new Image(); im.onload = im.onerror = () => {
+    show.style.backgroundImage = `url("${url}")`; show.classList.remove('on'); void show.offsetWidth; show.classList.add('on'); hide.classList.remove('on');
+    wallBg.layer ^= 1;
+    if (L.length > 1) wallBg.t = setTimeout(nextBg, wallBg.secs * 1000);
+  }; im.src = url;
+}
+// เอฟเฟกต์น่ารักรอบรูป: หัวใจ ดาว ดอกไม้ ลูกโป่ง (สุ่มธีมต่อรูป)
+const FX_SVG = {
+  heart: c => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'><path d='M16 29C-8 13 4-6 16 6 28-6 40 13 16 29Z' fill='${c}'/></svg>`,
+  star: c => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 1l4.4 9.6L31 12l-7.8 7.2L25.3 30 16 24.7 6.7 30l2.1-10.8L1 12l10.6-1.4Z' fill='${c}'/></svg>`,
+  flower: c => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g fill='${c}'><circle cx='16' cy='7' r='7'/><circle cx='25' cy='14' r='7'/><circle cx='21' cy='25' r='7'/><circle cx='11' cy='25' r='7'/><circle cx='7' cy='14' r='7'/></g><circle cx='16' cy='17' r='5' fill='#ffd200'/></svg>`,
+  balloon: c => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 48'><ellipse cx='16' cy='15' rx='13' ry='15' fill='${c}'/><path d='M14 30h4l-2 3Z' fill='${c}'/><path d='M16 33q-4 6 0 14' stroke='#fff8' fill='none'/><ellipse cx='11' cy='9' rx='3' ry='5' fill='#fff6'/></svg>`,
+  spark: c => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 0Q18 14 32 16 18 18 16 32 14 18 0 16 14 14 16 0Z' fill='${c}'/></svg>`,
+};
+const FX_THEMES = [
+  { k: 'heart', c: ['#ff5c8a', '#ff8fb1', '#e4002b', '#ffc2d4'] },
+  { k: 'star', c: ['#ffd200', '#ffe680', '#fff', '#ffb300'] },
+  { k: 'flower', c: ['#ff9ec4', '#fff', '#ffc2e0', '#ff7aa8'] },
+  { k: 'balloon', c: ['#e4002b', '#ffd200', '#ff7aa8', '#4fb3ff', '#7ee08a'] },
+];
+function wallFx() {
+  const th = FX_THEMES[rnd(FX_THEMES.length)], u = s => `url(&quot;data:image/svg+xml,${encodeURIComponent(s)}&quot;)`;
+  let h = '';
+  for (let i = 0; i < 22; i++) {
+    const s = 3 + Math.random() * 5;
+    h += `<i style="left:${Math.random() * 100}vw;width:${s}vh;height:${s * (th.k === 'balloon' ? 1.5 : 1)}vh;background-image:${u(FX_SVG[th.k](th.c[i % th.c.length]))};animation-duration:${7 + Math.random() * 7}s;animation-delay:${-Math.random() * 12}s;--r:${(Math.random() - 0.5) * 300}deg"></i>`;
+  }
+  for (let i = 0; i < 14; i++) {
+    const s = 2 + Math.random() * 3;
+    h += `<i class="tw" style="left:${5 + Math.random() * 90}vw;top:${5 + Math.random() * 75}vh;width:${s}vh;height:${s}vh;background-image:${u(FX_SVG.spark(i % 2 ? '#fff' : '#ffe680'))};animation-duration:${1.6 + Math.random() * 2}s;animation-delay:${-Math.random() * 3}s"></i>`;
+  }
+  $('wfx').innerHTML = h;
+}
+function startShow(item, start) {
+  wallCur = item; wallEnd = start + item.secs * 1000;
+  const url = imgUrl(item.photo);
+  $('wimg').src = url; $('wblur').style.backgroundImage = `url("${url}")`;
+  $('wtext').textContent = item.text || 'สวัสดีปีใหม่ 2570'; $('wname').textContent = item.name ? '— ' + item.name : '';
+  wallFx(); $('wshow').classList.remove('hidden'); $('wall').classList.add('showing');
+  const p = $('wphoto'); p.classList.remove('wob'); void p.offsetWidth; p.classList.add('wob');
+  try { SND.unlock(); SND.pop(); setTimeout(() => SND.pop(), 140); } catch (e) {}
+  cancelAnimationFrame(wallRaf);
+  const tick = () => {
+    const left = wallEnd - Date.now(), k = Math.max(0, Math.min(1, 1 - left / (item.secs * 1000)));
+    $('wprog').style.width = (k * 100) + '%';
+    if (left <= 0) { endShow(); return; }
+    wallRaf = requestAnimationFrame(tick);
+  };
+  wallRaf = requestAnimationFrame(tick);
+}
+async function endShow() {
+  if (!wallCur) return; const id = wallCur.id; hideShow();
+  try { await api('wallDone', { id }); } catch (e) {}
+  setTimeout(wallPoll, 300);
+}
+function hideShow() { wallCur = null; cancelAnimationFrame(wallRaf); $('wall').classList.remove('showing'); $('wshow').classList.add('hidden'); $('wfx').innerHTML = ''; }
+
+// ----- ผู้ดูแล: รูปขึ้นจอ -----
+let W = null, wallAdmT = null;
+async function loadWallAdmin() {
+  try { W = await api('wallAdmin'); $('werr').textContent = ''; paintWallAdmin(); }
+  catch (e) { $('werr').textContent = 'โหลดรายการรูปไม่ได้: ' + e.message + (e.message === 'unknown_action' ? ' (ต้องวาง Code.gs ใหม่และ Deploy เวอร์ชันใหม่)' : ''); }
+}
+function paintWallAdmin() {
+  if (!W) return;
+  $('wallPill').textContent = W.open ? 'เปิดรับรูปอยู่' : 'ปิดรับรูป'; $('wallPill').className = 'pill ' + (W.open ? 'on' : 'off');
+  $('wallBtn').textContent = W.open ? 'ปิดรับรูป' : 'เปิดรับรูป';
+  const paid = W.items.filter(x => ['อนุมัติ', 'กำลังแสดง', 'แสดงแล้ว'].includes(x.status));
+  $('wallSum').textContent = `อนุมัติแล้ว ${paid.length} รูป รวม ${paid.reduce((s, x) => s + x.amount, 0)} บาท · รอขึ้นจอ ${W.items.filter(x => x.status === 'อนุมัติ').length} รูป`;
+  const wait = W.items.filter(x => x.status === 'รอตรวจ');
+  $('wqN').textContent = wait.length; $('wqN').classList.toggle('hidden', !wait.length);
+  // ไม่วาดรายการรอตรวจใหม่ถ้ากำลังพิมพ์เหตุผลอยู่
+  if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('#wq')) {
+    $('wq').innerHTML = wait.map(w => `<div class="it" data-id="${esc(w.id)}"><img src="${esc(imgUrl(w.photo))}" alt="">
+      <div><b>${esc(w.name)}</b> · ${esc(fmtTime(w.time))}<br>${esc(w.text) || '<span class="mut">(ไม่มีข้อความ)</span>'}<br>
+      <b>${esc(W_LABEL[w.secs] || w.secs + ' วินาที')} · ยอด ${w.amount} บาท</b>
+      ${w.dupSlip ? ' <span class="badge">⚠ สลิปซ้ำกับรายการอื่น</span>' : ''}${w.slipRef ? '' : ' <span class="badge gr">ไม่พบ QR ในสลิป</span>'}
+      <div class="row" style="margin-top:8px"><button class="btn ghost" data-a="slip">ดูสลิป</button><button class="btn" data-a="ok">อนุมัติ</button><input type="text" placeholder="เหตุผลถ้าไม่อนุมัติ" maxlength="200"><button class="btn ghost" data-a="no">ไม่อนุมัติ</button></div>
+      <div class="slip"></div></div></div>`).join('') || '<p class="mut">ไม่มีรูปรอตรวจ</p>';
+  }
+  if (document.activeElement !== $('bgSecs')) $('bgSecs').value = W.bgSecs;
+  $('bgl').innerHTML = W.bgs.map(b => `<div><img src="${esc(imgUrl(b.fileId))}" alt="${esc(b.name)}"><button data-del="${esc(b.fileId)}" title="ลบ">ลบ</button></div>`).join('') || '<p class="mut">ยังไม่มีพื้นหลัง จอจะแสดงตราโรงเรียนแทน</p>';
+  const lab = { 'รอตรวจ': 'รอตรวจ', 'อนุมัติ': 'รอขึ้นจอ', 'กำลังแสดง': 'กำลังขึ้นจอ', 'แสดงแล้ว': 'ขึ้นจอแล้ว', 'ไม่อนุมัติ': 'ไม่อนุมัติ' };
+  $('wtb2').innerHTML = W.items.slice().reverse().map(w => `<tr><td>${esc(fmtTime(w.time))}</td><td>${esc(w.name)}</td><td>${esc(w.text)}</td><td>${esc(W_LABEL[w.secs] || '')}</td><td class="n">${w.amount}</td><td>${esc(lab[w.status] || w.status)}${w.note ? ' · ' + esc(w.note) : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">ยังไม่มี</td></tr>';
+}
+$('wallBtn').addEventListener('click', async () => { try { W = await api('setWallOpen', { open: !W.open }); paintWallAdmin(); } catch (e) { $('werr').textContent = e.message; } });
+$('wq').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return; const it = b.closest('.it'), id = it.dataset.id;
+  if (b.dataset.a === 'slip') {
+    const box = it.querySelector('.slip'); if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.textContent = 'กำลังโหลดสลิป...';
+    try { const r = await api('wallSlip', { id }); box.innerHTML = `<img src="${esc(r.data)}" alt="สลิป">`; } catch (err) { box.textContent = err.message; }
+    return;
+  }
+  b.disabled = true;
+  try { W = await api('wallReview', { id, approve: b.dataset.a === 'ok', note: it.querySelector('input').value.trim() }); b.blur(); paintWallAdmin(); }
+  catch (err) { $('werr').textContent = err.message; b.disabled = false; }
+});
+$('bgFile').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  for (let i = 0; i < files.length; i++) {
+    $('bgMsg').textContent = `กำลังอัปโหลด ${i + 1}/${files.length}...`;
+    try { const img = await loadImg(files[i]); W = await api('bgAdd', { image: imgData(img, MOCK ? 1280 : 1920, MOCK ? 0.7 : 0.85).url, name: files[i].name }); paintWallAdmin(); }
+    catch (err) { $('werr').textContent = files[i].name + ': ' + err.message; }
+  }
+  $('bgMsg').textContent = 'อัปโหลดเสร็จแล้ว';
+});
+$('bgl').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'ยืนยันลบ'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'ลบ'; }, 3000); return; }
+  try { W = await api('bgDel', { fileId: b.dataset.del }); paintWallAdmin(); } catch (err) { $('werr').textContent = err.message; }
+});
+$('bgSecs').addEventListener('change', async () => { try { W = await api('setBgSecs', { secs: $('bgSecs').value }); paintWallAdmin(); } catch (e) { $('werr').textContent = e.message; } });
 
 // ---------- เต็มจอ ----------
 {

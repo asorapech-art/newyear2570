@@ -10,6 +10,10 @@
  *   VENUE_RADIUS รัศมีที่ถือว่า "อยู่ในงาน" (เมตร) ค่าเริ่มต้น 300
  *   LOCATION_MODE  block (ค่าเริ่มต้น) = ออกบัตรเฉพาะคนที่อยู่ในงาน, flag = ออกบัตรให้แต่ทำเครื่องหมาย
  *   REG_OPEN     1 = เปิดรับลงทะเบียน (กดเปิด/ปิดจากหน้าผู้ดูแล)
+ *   WALL_OPEN    1 = เปิดรับรูปขึ้นจอ (กดจากหน้าผู้ดูแล)
+ *   WALL_FOLDER  id โฟลเดอร์ Google Drive ที่เก็บรูป (ระบบสร้างให้เอง)
+ *
+ * ฟังก์ชันรูปขึ้นจอใช้ Google Drive: หลังวางโค้ดนี้ ให้กด Run > setup อีกครั้งเพื่ออนุญาตสิทธิ์ Drive
  */
 
 const SH_ATT = 'ผู้ลงทะเบียน';
@@ -18,6 +22,13 @@ const SH_WIN = 'ผู้ได้รางวัล';
 const ATT_HEAD = ['id', 'เลข', 'ชื่อ-นามสกุล', 'อีเมล', 'หน่วยงาน', 'lat', 'lng', 'ความแม่นยำ(ม.)', 'ระยะจากงาน(ม.)', 'อยู่ในงาน', 'เวลาลงทะเบียน'];
 const PRZ_HEAD = ['ลำดับ', 'ชื่อรางวัล', 'จำนวน', 'ผู้สนับสนุน'];
 const WIN_HEAD = ['เวลา', 'รางวัล', 'เลข', 'ชื่อ-นามสกุล', 'id', 'สถานะ'];
+const SH_WALL = 'รูปขึ้นจอ';
+const WALL_HEAD = ['id', 'เวลาส่ง', 'ชื่อผู้ส่ง', 'ข้อความ', 'วินาที', 'ยอด(บาท)', 'รูป', 'สลิป', 'รหัสในสลิป', 'สถานะ', 'เวลาเริ่มแสดง', 'หมายเหตุ'];
+const SH_BG = 'พื้นหลังจอ';
+const BG_HEAD = ['fileId', 'เวลา', 'ชื่อไฟล์'];
+// แพ็กเกจเวลาขึ้นจอ: วินาที -> บาท
+const WALL_PLANS = { 60: 5, 90: 10 };
+const W_WAIT = 'รอตรวจ', W_OK = 'อนุมัติ', W_NO = 'ไม่อนุมัติ', W_SHOW = 'กำลังแสดง', W_DONE = 'แสดงแล้ว';
 
 function doGet(e) { return handle_(e.parameter || {}); }
 function doPost(e) {
@@ -70,7 +81,7 @@ const ACTIONS = {
     props_().setProperty('REG_OPEN', p.open ? '1' : '0');
     return stateObj_();
   },
-  // ล้างข้อมูล: what = attendees (รวมผลการสุ่ม) | prizes | winners
+  // ล้างข้อมูล: what = attendees (รวมผลการสุ่ม) | prizes | winners | wall
   clearData: p => {
     admin_(p);
     if (p.confirm !== 'ยืนยัน') throw new Error('ต้องพิมพ์คำว่า ยืนยัน ก่อน');
@@ -80,11 +91,46 @@ const ACTIONS = {
       if (p.what === 'attendees') { wipe(SH_ATT, ATT_HEAD); wipe(SH_WIN, WIN_HEAD); }
       else if (p.what === 'prizes') wipe(SH_PRZ, PRZ_HEAD);
       else if (p.what === 'winners') wipe(SH_WIN, WIN_HEAD);
+      else if (p.what === 'wall') wipe(SH_WALL, WALL_HEAD); // ไฟล์รูปยังอยู่ในโฟลเดอร์ Drive
       else throw new Error('ไม่รู้จักข้อมูลที่จะล้าง');
       return stateObj_();
     } finally { lock.releaseLock(); }
   },
   draw: draw_,
+  // ---- รูปขึ้นจอ ----
+  wallInfo: () => ({ ok: true, open: wallOpen_(), plans: WALL_PLANS }),
+  wallSubmit: wallSubmit_,
+  wallStatus: p => {
+    const all = wallRows_(), w = all.find(x => x.id === String(p.id || ''));
+    if (!w) return { ok: false, error: 'not_found' };
+    const queue = all.filter(x => x.status === W_OK);
+    return { ok: true, item: { id: w.id, status: w.status, note: w.note, secs: w.secs, amount: w.amount }, ahead: w.status === W_OK ? queue.findIndex(x => x.id === w.id) + (all.some(x => x.status === W_SHOW) ? 1 : 0) : 0 };
+  },
+  wallAdmin: p => { admin_(p); return wallState_(); },
+  wallSlip: p => {
+    admin_(p);
+    const w = wallRows_().find(x => x.id === String(p.id || ''));
+    if (!w || !w.slip) throw new Error('ไม่พบสลิป');
+    const b = DriveApp.getFileById(w.slip).getBlob();
+    return { ok: true, data: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) };
+  },
+  wallReview: p => { admin_(p); wallSet_(p.id, { status: p.approve ? W_OK : W_NO, note: String(p.note || '').slice(0, 200) }); return wallState_(); },
+  wallShow: p => { admin_(p); wallSet_(p.id, { status: W_SHOW, start: new Date() }); return wallState_(); },
+  wallDone: p => { admin_(p); wallSet_(p.id, { status: W_DONE }); return wallState_(); },
+  setWallOpen: p => { admin_(p); props_().setProperty('WALL_OPEN', p.open ? '1' : '0'); return wallState_(); },
+  bgAdd: p => {
+    admin_(p);
+    const id = saveImg_(p.image, 'bg-' + Date.now(), true);
+    sheet_(SH_BG, BG_HEAD).appendRow([id, new Date(), String(p.name || '').slice(0, 100)]);
+    return wallState_();
+  },
+  bgDel: p => {
+    admin_(p);
+    const sh = sheet_(SH_BG, BG_HEAD), vals = sh.getDataRange().getValues();
+    for (let i = vals.length - 1; i >= 1; i--) if (String(vals[i][0]) === String(p.fileId)) { sh.deleteRow(i + 1); try { DriveApp.getFileById(String(p.fileId)).setTrashed(true); } catch (e) {} }
+    return wallState_();
+  },
+  setBgSecs: p => { admin_(p); props_().setProperty('BG_SECS', String(Math.max(3, Math.min(120, parseInt(p.secs, 10) || 8)))); return wallState_(); },
   drawMany: drawMany_,
   drawPrize: drawPrize_,
   // เจ้าของเลขไม่อยู่: ทำเครื่องหมาย "ข้าม" เลขนี้จะไม่ถูกสุ่มอีก และรางวัลกลับมาให้สุ่มใหม่
@@ -230,6 +276,64 @@ function drawPrize_(p) {
   } finally { lock.releaseLock(); }
 }
 
+// ---------- รูปขึ้นจอ ----------
+function wallOpen_() { return props_().getProperty('WALL_OPEN') === '1'; }
+function folder_() {
+  const pr = props_(); let id = pr.getProperty('WALL_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('ปีใหม่2570 รูปขึ้นจอ'); pr.setProperty('WALL_FOLDER', f.getId()); return f;
+}
+// รับรูปแบบ data URL (ย่อขนาดจากหน้าเว็บแล้ว) บันทึกลง Drive; share = เปิดให้คนมีลิงก์ดูได้ (สำหรับแสดงบนจอ)
+function saveImg_(dataUrl, name, share) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(dataUrl || ''));
+  if (!m) throw new Error('ไฟล์รูปไม่ถูกต้อง');
+  if (m[2].length > 6 * 1024 * 1024) throw new Error('รูปใหญ่เกินไป');
+  const f = folder_().createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name));
+  if (share) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return f.getId();
+}
+function wallRows_() {
+  return sheet_(SH_WALL, WALL_HEAD).getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({
+    id: String(r[0]), time: r[1], name: String(r[2]), text: String(r[3]), secs: Number(r[4]) || 60, amount: Number(r[5]) || 0,
+    photo: String(r[6]), slip: String(r[7]), slipRef: String(r[8]), status: String(r[9]), start: r[10] ? new Date(r[10]).getTime() : 0, note: String(r[11] || ''),
+  }));
+}
+function wallSet_(id, o) {
+  const sh = sheet_(SH_WALL, WALL_HEAD), vals = sh.getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === String(id)) {
+    if (o.status) sh.getRange(i + 1, 10).setValue(o.status);
+    if (o.start) sh.getRange(i + 1, 11).setValue(o.start);
+    if (o.note !== undefined && o.note !== '') sh.getRange(i + 1, 12).setValue(o.note);
+    return;
+  }
+  throw new Error('ไม่พบรายการ');
+}
+function wallState_() {
+  const items = wallRows_().map(w => Object.assign({}, w, { time: w.time ? new Date(w.time).getTime() : 0 }));
+  const refs = {};
+  items.forEach(w => { if (w.slipRef) refs[w.slipRef] = (refs[w.slipRef] || 0) + 1; });
+  items.forEach(w => { w.dupSlip = !!(w.slipRef && refs[w.slipRef] > 1); });
+  const bgs = sheet_(SH_BG, BG_HEAD).getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({ fileId: String(r[0]), name: String(r[2] || '') }));
+  return { ok: true, open: wallOpen_(), items, bgs, bgSecs: Number(props_().getProperty('BG_SECS')) || 8, plans: WALL_PLANS };
+}
+function wallSubmit_(p) {
+  if (!wallOpen_()) throw new Error('ขณะนี้ปิดรับรูปขึ้นจอ');
+  const name = String(p.name || '').trim().slice(0, 40), text = String(p.text || '').trim().slice(0, 100);
+  const secs = Number(p.secs), amount = WALL_PLANS[secs];
+  if (!name) throw new Error('กรุณากรอกชื่อผู้ส่ง');
+  if (!amount) throw new Error('เลือกเวลาขึ้นจอ');
+  const slipRef = String(p.slipRef || '').slice(0, 300);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (slipRef && wallRows_().some(w => w.slipRef === slipRef && w.status !== W_NO)) throw new Error('สลิปนี้ถูกใช้ส่งรูปไปแล้ว');
+    const id = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
+    const photo = saveImg_(p.photo, 'photo-' + id, true);
+    const slip = saveImg_(p.slip, 'slip-' + id, false);
+    sheet_(SH_WALL, WALL_HEAD).appendRow([id, new Date(), name, text, secs, amount, photo, slip, slipRef, W_WAIT, '', '']);
+    return { ok: true, id };
+  } finally { lock.releaseLock(); }
+}
+
 // ---------- helpers ----------
 function stateObj_() {
   const attendees = rows_(SH_ATT).map(r => ({ id: r.id, number: r.number, name: r.name, group: r.group, onSite: r.onSite, dist: r.dist, created: r.created }));
@@ -297,7 +401,8 @@ function out_(o) {
 
 /** รันครั้งแรกจากเมนู Run เพื่อสร้างแท็บและขอสิทธิ์ */
 function setup() {
-  sheet_(SH_ATT, ATT_HEAD); sheet_(SH_PRZ, PRZ_HEAD); sheet_(SH_WIN, WIN_HEAD);
+  sheet_(SH_ATT, ATT_HEAD); sheet_(SH_PRZ, PRZ_HEAD); sheet_(SH_WIN, WIN_HEAD); sheet_(SH_WALL, WALL_HEAD); sheet_(SH_BG, BG_HEAD);
+  folder_(); // ขอสิทธิ์ Google Drive และสร้างโฟลเดอร์เก็บรูป
   if (!props_().getProperty('ADMIN_PIN')) props_().setProperty('ADMIN_PIN', String(Math.floor(100000 + Math.random() * 900000)));
   Logger.log('ADMIN_PIN = ' + props_().getProperty('ADMIN_PIN'));
 }
