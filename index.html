@@ -250,8 +250,12 @@ body.fs #draw .ctl2 .btn{opacity:.55}body.fs #draw .ctl2 .btn:hover{opacity:1}
 .wqr small i{display:block;font-style:normal}.wqr em{display:block;font:400 1.4vh Sarabun;color:#9a7a6a;font-style:normal}
 body.fs .wqr em{display:none}
 .wphoto img{max-width:calc(100vw - 2 * (var(--qr) + 2.2vh + 4.5vw))!important}
-#inapp{position:sticky;top:0;z-index:55;background:#fff3c4;color:#3a1a00;border-bottom:3px solid var(--gold);padding:10px 14px;text-align:center;font-size:16px;line-height:1.5}
-#inapp .btn{min-height:40px;padding:6px 14px;margin:6px 0 0 6px;font-size:16px}
+#inapp{min-height:50vh;min-height:50svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--pat-red) repeat,#fff3c4;background-size:72px,auto;color:#3a1a00;border-bottom:6px solid var(--gold);padding:24px 20px;text-align:center;font-size:21px;line-height:1.5}
+#inapp .ic{font-size:56px;line-height:1}
+#inapp h2{font-family:Kanit;font-size:30px;color:var(--red);margin:0}
+#inapp .btn{width:100%;max-width:420px;min-height:72px;font-size:26px;border-radius:16px;box-shadow:0 6px 0 #a06a00}
+#inapp small{font-size:17px;color:#7a5a4a}
+#inapp .later{background:none;border:0;color:#7a5a4a;text-decoration:underline;font:inherit;font-size:16px;cursor:pointer;padding:8px}
 body.walling #inapp,body.drawing #inapp,body.covering #inapp{display:none}
 /* เมนูเพิ่มเติม */
 #morenav{position:fixed;left:50%;bottom:max(70px,calc(2.4vw + 30px));transform:translateX(-50%);z-index:51;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:18px;background:#5c0716f2;border:2px solid var(--gold);box-shadow:0 10px 30px #0007;width:min(460px,calc(100vw - 16px))}
@@ -1881,9 +1885,12 @@ if (IN_APP) {
   const bar = document.createElement('div'); bar.id = 'inapp';
   const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1');
   bar.innerHTML = IN_APP === 'line'
-    ? `<b>กำลังเปิดในแอป LINE</b> บางอย่างอาจใช้ไม่ได้ <a class="btn gold" href="${esc(u.href)}">เปิดใน Chrome / Safari</a>`
-    : `<b>กำลังเปิดในแอป Facebook</b> แตะ ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์"`;
+    ? `<div class="ic">📱</div><h2>กำลังเปิดในแอป LINE</h2><div>ลงทะเบียนและบันทึกบัตรใน LINE อาจไม่สำเร็จ<br><b>กรุณากดปุ่มด้านล่าง</b></div>
+       <a class="btn gold" href="${esc(u.href)}">เปิดใน Chrome / Safari</a>
+       <small>ถ้ากดแล้วไม่ไป: แตะ ⋮ หรือ ⋯ ที่มุมจอ แล้วเลือก "เปิดในเบราว์เซอร์อื่น"</small><button type="button" class="later">ใช้ต่อใน LINE</button>`
+    : `<div class="ic">📱</div><h2>กำลังเปิดในแอป Facebook</h2><div>แตะ ⋯ ที่มุมขวาบน<br>แล้วเลือก <b>"เปิดในเบราว์เซอร์"</b></div><button type="button" class="later">ใช้ต่อที่นี่</button>`;
   document.body.prepend(bar);
+  bar.querySelector('.later').addEventListener('click', () => bar.remove());
 }
 
 // ---------- เมนูเพิ่มเติม ----------
