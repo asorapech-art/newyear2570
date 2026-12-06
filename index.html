@@ -207,6 +207,17 @@ nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
       <h3>ผู้ได้รางวัล</h3>
       <div class="scroll"><table><thead><tr><th>เลข</th><th>ชื่อ</th><th>รางวัล</th><th>สถานะ</th></tr></thead><tbody id="wtb"></tbody></table></div>
     </div>
+    <div class="card" style="margin-top:16px;border-color:#d0213f">
+      <h3>ล้างข้อมูล</h3>
+      <p class="mut">ลบแล้วกู้คืนไม่ได้ ใช้ตอนล้างข้อมูลทดสอบก่อนวันงาน พิมพ์คำว่า <strong>ยืนยัน</strong> ในช่องก่อน แล้วจึงกดปุ่ม</p>
+      <label for="cconf">พิมพ์ ยืนยัน</label><input id="cconf" type="text" autocomplete="off" style="max-width:260px">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" data-clear="attendees" disabled>ล้างรายชื่อผู้ลงทะเบียน (และผลการสุ่ม)</button>
+        <button class="btn" data-clear="prizes" disabled>ล้างรางวัล</button>
+        <button class="btn ghost" data-clear="winners" disabled>ล้างผลการสุ่มอย่างเดียว</button>
+      </div>
+      <p id="cmsg" class="mut"></p>
+    </div>
     <p id="aerr" class="err"></p>
   </main>
 </section>
@@ -237,7 +248,7 @@ try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {}
 // ---------- API ----------
 async function api(action, data = {}) {
   const body = Object.assign({ action }, data);
-  if (['state','draw','setPrizes','setVenue','skipWin','setRegOpen','login'].includes(action)) body.pin = PIN;
+  if (['state','draw','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
   if (MOCK) return mockApi(body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   const j = await r.json();
@@ -256,6 +267,8 @@ function mockApi(p) {
   switch (p.action) {
     case 'config': return { ok: true, venue: db.venue, regOpen: !!db.regOpen, count: db.att.length };
     case 'setRegOpen': admin(); if (p.open && !db.venue.set) throw new Error('ตั้งจุดจัดงานก่อนเปิดรับลงทะเบียน'); db.regOpen = !!p.open; save(); return state();
+    case 'clearData': admin(); if (p.confirm !== 'ยืนยัน') throw new Error('ต้องพิมพ์คำว่า ยืนยัน ก่อน');
+      if (p.what === 'attendees') { db.att = []; db.wins = []; } else if (p.what === 'prizes') db.prizes = []; else if (p.what === 'winners') db.wins = []; save(); return state();
     case 'skipWin': admin(); { const w = [...db.wins].reverse().find(x => !x.skipped); if (w) w.skipped = true; save(); return state(); }
     case 'register': {
       const email = String(p.email).trim().toLowerCase();
@@ -556,6 +569,13 @@ function paintAtt() {
   $('atb').innerHTML = rows.map(a => `<tr><td class="n">${esc(a.number)}</td><td>${esc(a.name)}</td><td>${esc(a.group)}</td><td>${esc(a.onSite)}</td><td class="n">${esc(a.dist)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">ยังไม่มีผู้ลงทะเบียน</td></tr>';
 }
 $('aq').addEventListener('input', paintAtt);
+$('cconf').addEventListener('input', () => { for (const b of document.querySelectorAll('[data-clear]')) b.disabled = $('cconf').value.trim() !== 'ยืนยัน'; });
+for (const b of document.querySelectorAll('[data-clear]')) b.addEventListener('click', async () => {
+  const label = b.textContent; b.disabled = true; $('aerr').textContent = ''; $('cmsg').textContent = 'กำลังล้าง...';
+  try { S = await api('clearData', { what: b.dataset.clear, confirm: $('cconf').value.trim() }); paintAdmin(); $('cmsg').textContent = 'เรียบร้อย: ' + label; }
+  catch (e) { $('aerr').textContent = e.message; $('cmsg').textContent = ''; }
+  $('cconf').value = ''; for (const x of document.querySelectorAll('[data-clear]')) x.disabled = true;
+});
 $('regBtn').addEventListener('click', async () => {
   $('regBtn').disabled = true; $('aerr').textContent = '';
   try { S = await api('setRegOpen', { open: !S.regOpen }); paintAdmin(); } catch (e) { $('aerr').textContent = e.message; }
