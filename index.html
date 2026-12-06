@@ -250,6 +250,9 @@ body.fs #draw .ctl2 .btn{opacity:.55}body.fs #draw .ctl2 .btn:hover{opacity:1}
 .wqr small i{display:block;font-style:normal}.wqr em{display:block;font:400 1.4vh Sarabun;color:#9a7a6a;font-style:normal}
 body.fs .wqr em{display:none}
 .wphoto img{max-width:calc(100vw - 2 * (var(--qr) + 2.2vh + 4.5vw))!important}
+#inapp{position:sticky;top:0;z-index:55;background:#fff3c4;color:#3a1a00;border-bottom:3px solid var(--gold);padding:10px 14px;text-align:center;font-size:16px;line-height:1.5}
+#inapp .btn{min-height:40px;padding:6px 14px;margin:6px 0 0 6px;font-size:16px}
+body.walling #inapp,body.drawing #inapp,body.covering #inapp{display:none}
 /* เมนูเพิ่มเติม */
 #morenav{position:fixed;left:50%;bottom:max(70px,calc(2.4vw + 30px));transform:translateX(-50%);z-index:51;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:18px;background:#5c0716f2;border:2px solid var(--gold);box-shadow:0 10px 30px #0007;width:min(460px,calc(100vw - 16px))}
 #morenav a{display:block;padding:10px 14px;border-radius:12px;color:#ffe9a8;font:500 max(15px,.85vw) Kanit,sans-serif;text-decoration:none}
@@ -866,7 +869,7 @@ function loadCrest() {
 async function renderTicket(t, msg) {
   show('ticket'); $('tmsg').textContent = msg;
   try { await Promise.all([document.fonts.load('700 100px Kanit'), document.fonts.load('500 40px Kanit'), document.fonts.load('400 30px Sarabun')]); } catch (e) {}
-  const url = location.origin + location.pathname + '?t=' + encodeURIComponent(t.id);
+  const url = location.origin + location.pathname + '?t=' + encodeURIComponent(t.id) + '&openExternalBrowser=1';
   const c = drawTicket(t, url, await loadCrest(), (parseInt(t.number, 10) || 0) % TICKET_STYLES.length, { school: SCHOOL, event: EVENT_NAME });
   const data = c.toDataURL('image/png');
   $('timg').src = data; $('tdl').href = data; $('tdl').download = 'บัตร-' + t.number + '.png';
@@ -1703,7 +1706,7 @@ async function pollMine() {
 let wallT = null, wallCur = null, wallEnd = 0, wallBg = { key: '', list: [], i: 0, t: null, layer: 0 }, wallRaf = 0, wallBusy = false;
 function openWall() {
   show('wall');
-  drawQR($('wqrc'), location.origin + location.pathname + '#photo');
+  drawQR($('wqrc'), extUrl('photo'));
   wallPoll(); clearInterval(wallT); wallT = setInterval(wallPoll, 5000);
 }
 // จอรูป: ปุ่มเต็มจอ, ดับเบิลคลิกจอเพื่อเต็มจอ, ซ่อนปุ่มเมื่อไม่ขยับเมาส์ 4 วินาที
@@ -1869,6 +1872,20 @@ $('bgl').addEventListener('click', async e => {
 });
 $('bgSecs').addEventListener('change', async () => { try { W = await api('setBgSecs', { secs: $('bgSecs').value }); paintWallAdmin(); } catch (e) { $('werr').textContent = e.message; } });
 
+// ---------- เปิดจากแอป LINE ----------
+// openExternalBrowser=1 เป็นคำสั่งของ LINE: เมื่อเปิดลิงก์ในแอป LINE จะเด้งไปเปิดใน Chrome/Safari แทน
+// (กล้อง ตำแหน่ง และการบันทึกรูปในเบราว์เซอร์ของ LINE ใช้ไม่ค่อยได้)
+const extUrl = h => location.origin + location.pathname + '?openExternalBrowser=1' + (h ? '#' + h : '');
+const IN_APP = /\bLine\//i.test(navigator.userAgent) ? 'line' : /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(navigator.userAgent) ? 'fb' : '';
+if (IN_APP) {
+  const bar = document.createElement('div'); bar.id = 'inapp';
+  const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1');
+  bar.innerHTML = IN_APP === 'line'
+    ? `<b>กำลังเปิดในแอป LINE</b> บางอย่างอาจใช้ไม่ได้ <a class="btn gold" href="${esc(u.href)}">เปิดใน Chrome / Safari</a>`
+    : `<b>กำลังเปิดในแอป Facebook</b> แตะ ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์"`;
+  document.body.prepend(bar);
+}
+
 // ---------- เมนูเพิ่มเติม ----------
 const MORE_V = ['photo', 'claim', 'winners', 'vote', 'votes', 'countdown'];
 $('moreBtn').addEventListener('click', () => { const open = $('morenav').classList.toggle('hidden') === false; $('moreBtn').setAttribute('aria-expanded', open); });
@@ -1986,7 +2003,7 @@ $('vf').addEventListener('submit', async e => {
 
 // ---------- จอผลโหวต ----------
 let vsT = null, vsKey = '';
-function openVotes() { show('votes'); vsKey = ''; drawQR($('vsQR'), location.origin + location.pathname + '#vote'); paintVotes(); clearInterval(vsT); vsT = setInterval(paintVotes, 4000); }
+function openVotes() { show('votes'); vsKey = ''; drawQR($('vsQR'), extUrl('vote')); paintVotes(); clearInterval(vsT); vsT = setInterval(paintVotes, 4000); }
 async function paintVotes() {
   let st; try { st = await api('voteAdmin'); } catch (e) { return; }
   $('vsTitle').textContent = st.title; $('vsTotal').textContent = st.total;
@@ -2132,7 +2149,7 @@ function openCover() {
   $('cvTitle').textContent = EVENT_NAME;
   const url = location.origin + location.pathname;
   $('cvUrl').textContent = url.replace(/^https?:\/\//, '');
-  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const qr = qrcode(0, 'M'); qr.addData(extUrl('register')); qr.make();
   const n = qr.getModuleCount(), c = $('cvQR'), g = c.getContext('2d'), cell = Math.floor(600 / (n + 4)), off = (600 - cell * n) / 2;
   g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 600); g.fillStyle = '#2a1215';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
