@@ -100,6 +100,71 @@ body.fs #topnav,body.fs #mockbar{display:none!important}
 #draw .btn,#draw select{font-size:max(16px,1.1vw);min-height:max(48px,3vw)}
 @media(max-width:420px){#topnav a,#topnav button{padding:6px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* draw: รูปแบบ + เอฟเฟกต์ */
+#draw .dset{position:absolute;top:36px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;font-size:max(14px,.8vw);background:#00000040;padding:8px 14px;border-radius:14px;border:1px solid #ffd20055;z-index:3;width:max-content;max-width:96vw}
+#draw .dset label{display:flex;align-items:center;gap:6px;color:#ffe9b0;white-space:nowrap}
+#draw .dset select,#draw .dset input{min-height:36px;font-size:inherit;padding:4px 8px;width:auto;max-width:none;background:#fff;color:#2a1215;border-radius:8px}
+#draw .dset input{width:5em}
+#draw .dset .btn{min-height:36px;font-size:inherit;padding:4px 12px}
+body.fs #draw .dset{display:none}
+#draw .crest{margin-top:max(70px,4vw)}
+body.fs #draw .crest{margin-top:0}
+#draw .hidden{display:none!important}
+#draw .big.hit{animation:hit .7s ease-out}
+@keyframes hit{0%{transform:scale(1.35);filter:brightness(1.8)}100%{transform:scale(1)}}
+#draw .big.glow{color:#fff6cf;text-shadow:0 0 30px #ffd200,0 0 90px #ff9d00,0 8px 0 #0003}
+#draw .prize.in,#draw .who.in{animation:slideIn .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slideIn{from{transform:translateY(-30px) scale(.6);opacity:0}}
+#dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(150px,10.5vw),1fr));gap:max(10px,.8vw);width:min(96vw,1800px);margin:14px 0}
+#dgrid.few{grid-template-columns:repeat(auto-fit,minmax(max(200px,15vw),1fr));width:min(96vw,1400px)}
+.gcard{background:linear-gradient(#fffaf0,#ffe08a);color:#7a0a1e;border-radius:16px;padding:10px 6px;font-family:Kanit;box-shadow:0 6px 0 #0004;border:3px solid #ffd200;cursor:pointer;position:relative;user-select:none}
+.gcard b{display:block;font-size:max(40px,4vw);line-height:1.05;font-variant-numeric:tabular-nums}
+#dgrid.few .gcard b{font-size:max(56px,6.5vw)}
+.gcard small{display:block;font-size:max(13px,.9vw);min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .pz{color:#b3001b;font-weight:600}
+.gcard.pop{animation:popIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popIn{0%{transform:scale(0) rotate(-12deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.gcard.wait{background:linear-gradient(#fff,#ffeec2)}
+.gcard.done{background:linear-gradient(#ffe7a6,#ffc93a)}
+.gcard.sk{opacity:.35}.gcard.sk b{text-decoration:line-through}
+.gcard.cur{outline:5px solid #fff;box-shadow:0 0 34px #ffd200;transform:scale(1.04)}
+.gcard.arm{outline:4px dashed #fff}
+.gcard.out{animation:outA .7s forwards}
+@keyframes outA{to{transform:scale(.85) rotate(5deg);filter:grayscale(1);opacity:.22}}
+.gcard.winner{animation:winA .9s infinite alternate;z-index:2}
+@keyframes winA{from{transform:scale(1.05);box-shadow:0 0 30px #ffd200}to{transform:scale(1.14);box-shadow:0 0 90px #ffe066}}
+#dover{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:radial-gradient(ellipse at 50% 45%,#a8102ef2,#2e030be8);color:#fff;text-align:center;font-family:Kanit}
+#dover h2{margin:0;font-size:clamp(26px,3.4vw,6vh);color:var(--gold)}
+#dover canvas.wheel{width:min(78vh,92vw);height:min(78vh,92vw)}
+#dover .slot{font-size:clamp(40px,7vw,13vh);font-weight:700;color:#fff6cf;text-shadow:0 0 24px #ffd200;min-height:1.3em;padding:0 3vw}
+#dover .gift{width:min(56vh,80vw);height:min(56vh,80vw);position:relative}
+#dover .gift svg{width:100%;height:100%;overflow:visible}
+#dover .gift.shake svg{animation:shake .32s infinite}
+#dover .gift.shake.fast svg{animation-duration:.14s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) translateY(-6px)}75%{transform:rotate(7deg) translateY(-6px)}}
+#dover .gift .lid{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 30%}
+#dover .gift.open .lid{transform:translate(-30%,-70%) rotate(-38deg)}
+#dover .gift .num{position:absolute;left:0;right:0;top:18%;font-size:min(22vh,24vw);font-weight:700;color:#fff6cf;text-shadow:0 0 40px #ffd200,0 6px 0 #0005;opacity:0;transform:scale(.2) translateY(40%);transition:all .8s cubic-bezier(.2,1.5,.4,1)}
+#dover .gift.open .num{opacity:1;transform:scale(1) translateY(-55%)}
+#dover .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,11vw),1fr));gap:1.6vw;width:min(92vw,1500px);perspective:1400px}
+.pcard{aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
+.pcard.flip{transform:rotateY(180deg)}
+.pcard>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;align-items:center;justify-content:center;border:4px solid #ffd200;box-shadow:0 8px 0 #0005}
+.pcard .bk{background:var(--pat-gold) repeat,linear-gradient(#d2163a,#7a0a1e);background-size:50px,auto}
+.pcard .bk img{width:55%;filter:drop-shadow(0 3px 6px #0007)}
+.pcard .fr{transform:rotateY(180deg);background:linear-gradient(#fffaf0,#ffd76a);color:#7a0a1e;font-size:max(18px,1.5vw);font-weight:600;padding:10px;line-height:1.3}
+.pcard.dim{opacity:.4}
+.pcard.mine .fr{box-shadow:0 0 50px #ffe066;border-color:#fff}
+#dover .cards:not(.picked) .pcard:hover{transform:translateY(-10px) rotate(-2deg)}
+#dover .tip{font-size:clamp(16px,1.6vw,3vh);color:#ffe9b0}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+#flash{position:fixed;inset:0;background:#fff8d0;opacity:0;pointer-events:none;z-index:59}
+#flash.go{animation:flashA .7s ease-out}
+@keyframes flashA{0%{opacity:.9}100%{opacity:0}}
+#draw.withgrid .big{font-size:clamp(80px,12vw,20vh)}
+#draw.hasgrid .crest{height:8vh}#draw.hasgrid .prize{font-size:clamp(20px,3vw,5vh)}#draw.hasgrid .who{font-size:clamp(20px,2.6vw,4.5vh);min-height:0}
+#draw .big{font-size:clamp(110px,24vw,36vh)}#draw .crest{height:12vh}#draw .prize{font-size:clamp(22px,3.6vw,5.5vh)}#draw .who{font-size:clamp(22px,3.4vw,5.5vh)}
+#draw .ctl{margin-top:16px}#draw .wins{margin-top:16px}
 </style>
 </head>
 <body>
@@ -152,16 +217,26 @@ body.fs #topnav,body.fs #mockbar{display:none!important}
 <!-- ===== สุ่ม ===== -->
 <section id="v-draw" class="hidden">
   <div id="draw">
+    <div class="dset" id="dset">
+      <label>รูปแบบ <select id="dmode" aria-label="รูปแบบการสุ่ม"></select></label>
+      <label id="lns">ลุ้นเลขแบบ <select id="dns"></select></label>
+      <label id="lps">ลุ้นรางวัลแบบ <select id="dps"></select></label>
+      <label id="ln"><span id="lnt">จำนวนคน</span> <input id="dn" type="number" min="1" max="100" inputmode="numeric"></label>
+      <button class="btn ghost" id="dsnd" type="button">🔊 เสียง</button>
+    </div>
     <img class="crest" src="crest.png" alt="">
     <div class="prize" id="dprize"></div>
     <div class="big" id="dnum" aria-live="polite">----</div>
     <div class="who" id="dwho"></div>
+    <div id="dgrid" class="hidden"></div>
     <div class="ctl">
       <select id="dsel" aria-label="เลือกรางวัล"></select>
       <button class="btn gold" id="dgo">สุ่ม</button>
-      <button class="btn ghost" id="dshow" style="color:#fff;border-color:#ffffff66">ดูชื่อ</button>
-      <button class="btn ghost" id="dundo" style="color:#fff;border-color:#ffffff66">ข้าม (ไม่อยู่ในงาน)</button>
+      <button class="btn ghost hidden" id="d2"></button>
+      <button class="btn ghost" id="dshow">ดูชื่อ</button>
+      <button class="btn ghost" id="dundo">ข้าม (ไม่อยู่ในงาน)</button>
     </div>
+    <div class="opts" id="dhint"></div>
     <div id="derr" class="err" style="color:#ffd27a"></div>
     <div class="wins" id="dwins"></div>
   </div>
@@ -270,7 +345,7 @@ try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {}
 // ---------- API ----------
 async function api(action, data = {}) {
   const body = Object.assign({ action }, data);
-  if (['state','draw','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
+  if (['state','draw','drawMany','drawPrize','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
   if (MOCK) return mockApi(body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   const j = await r.json();
@@ -291,7 +366,7 @@ function mockApi(p) {
     case 'setRegOpen': admin(); if (p.open && !db.venue.set) throw new Error('ตั้งจุดจัดงานก่อนเปิดรับลงทะเบียน'); db.regOpen = !!p.open; save(); return state();
     case 'clearData': admin(); if (p.confirm !== 'ยืนยัน') throw new Error('ต้องพิมพ์คำว่า ยืนยัน ก่อน');
       if (p.what === 'attendees') { db.att = []; db.wins = []; } else if (p.what === 'prizes') db.prizes = []; else if (p.what === 'winners') db.wins = []; save(); return state();
-    case 'skipWin': admin(); { const w = [...db.wins].reverse().find(x => !x.skipped); if (w) w.skipped = true; save(); return state(); }
+    case 'skipWin': admin(); { const w = [...db.wins].reverse().find(x => !x.skipped && (!p.id || x.id === p.id)); if (w) { w.skipped = true; w.pending = false; } save(); return state(); }
     case 'register': {
       const email = String(p.email).trim().toLowerCase();
       const dup = db.att.find(a => a.email === email);
@@ -311,13 +386,26 @@ function mockApi(p) {
     case 'state': admin(); return state();
     case 'setVenue': admin(); db.venue = { set: true, lat: p.lat, lng: p.lng, radius: Number(p.radius) || 300, mode: 'block' }; save(); return { ok: true, venue: db.venue };
     case 'setPrizes': admin(); { const list = p.prizes.map((x, i) => ({ order: (p.mode === 'append' ? db.prizes.length : 0) + i + 1, name: x.name, qty: Math.max(1, parseInt(x.qty) || 1), sponsor: x.sponsor || '' })); db.prizes = p.mode === 'append' ? db.prizes.concat(list) : list; save(); return state(); }
-    case 'draw': {
+    case 'draw': case 'drawMany': {
       admin(); const won = new Set(db.wins.map(w => w.number));
-      let pool = db.att.filter(a => !won.has(a.number)); if (p.onSiteOnly) pool = pool.filter(a => a.onSite === 'ใช่');
+      const pool = db.att.filter(a => !won.has(a.number)).sort(() => Math.random() - 0.5);
       if (!pool.length) throw new Error('ไม่มีเลขเหลือให้สุ่ม');
-      const k = pool[Math.floor(Math.random() * pool.length)];
-      db.wins.push({ time: new Date().toISOString(), prize: p.prize || '', number: k.number, name: k.name, id: k.id }); save();
-      return Object.assign(state(), { picked: { number: k.number, name: k.name, group: k.group, prize: p.prize || '' } });
+      const prize = p.prize || '', P = a => ({ id: a.id, number: a.number, name: a.name, group: a.group, prize });
+      const left = n => db.prizes.filter(x => x.name === n).reduce((s, x) => s + x.qty, 0) - db.wins.filter(w => w.prize === n && !w.skipped).length;
+      let n = p.action === 'draw' ? 1 : Math.max(1, Math.min(100, parseInt(p.n) || 1));
+      if (p.action === 'drawMany' && prize) { if (left(prize) <= 0) throw new Error('รางวัลนี้หมดแล้ว'); n = Math.min(n, left(prize)); }
+      const picks = pool.slice(0, n);
+      for (const k of picks) db.wins.push({ time: new Date().toISOString(), prize, number: k.number, name: k.name, id: k.id, pending: p.action === 'drawMany' && !prize }); save();
+      if (p.action === 'drawMany') return Object.assign(state(), { picks: picks.map(P) });
+      return Object.assign(state(), { picked: P(picks[0]), decoys: pool.slice(1, 1 + Math.min(20, parseInt(p.decoys) || 0)).map(P) });
+    }
+    case 'drawPrize': {
+      admin(); const names = [...new Set(db.prizes.map(x => x.name))].map(n => ({ n, left: db.prizes.filter(x => x.name === n).reduce((s, x) => s + x.qty, 0) - db.wins.filter(w => w.prize === n && !w.skipped).length })).filter(x => x.left > 0);
+      const tot = names.reduce((s, x) => s + x.left, 0); if (!tot) throw new Error('รางวัลหมดแล้ว');
+      let r = Math.random() * tot, prize = names[names.length - 1].n; for (const x of names) if ((r -= x.left) < 0) { prize = x.n; break; }
+      if (!p.id) return Object.assign(state(), { prize });
+      const w = [...db.wins].reverse().find(x => x.id === p.id && x.pending && !x.skipped); if (!w) throw new Error('ไม่พบผู้โชคดีที่รอสุ่มรางวัล');
+      w.prize = prize; w.pending = false; save(); return Object.assign(state(), { prize });
     }
   }
   throw new Error('unknown_action');
@@ -524,51 +612,491 @@ function remaining() {
   return S.prizes.map(p => ({ ...p, left: p.qty - S.winners.filter(w => w.prize === p.name && !w.skipped).length }));
 }
 
-// ---------- สุ่ม ----------
-let shown = false, last = null;
+// ---------- เสียง (สร้างด้วย Web Audio ไม่ต้องมีไฟล์เสียง) ----------
+const SND = (() => {
+  let ctx = null, on = true, nb = null;
+  try { on = localStorage.getItem('ny-snd') !== '0'; } catch (e) {}
+  const ac = () => {
+    if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  function tone(f, t, d, type, v, f2) {
+    if (!on) return; const c = ac(); if (!c) return;
+    const T = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + d);
+    g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(v, T + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, T + d);
+    o.connect(g); g.connect(c.destination); o.start(T); o.stop(T + d + 0.05);
+  }
+  function noise(t, d, v, freq, q) {
+    if (!on) return; const c = ac(); if (!c) return;
+    if (!nb) { nb = c.createBuffer(1, c.sampleRate, c.sampleRate); const a = nb.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const T = c.currentTime + t, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = nb; f.type = 'bandpass'; f.frequency.value = freq || 1000; f.Q.value = q || 0.8;
+    g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(0.0001, T + d);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(T, Math.random() * 0.4); s.stop(T + d + 0.05);
+  }
+  return {
+    get on() { return on; },
+    set on(x) { on = x; try { localStorage.setItem('ny-snd', x ? '1' : '0'); } catch (e) {} },
+    unlock: () => ac(),
+    tick: () => tone(1500 + Math.random() * 400, 0, 0.035, 'square', 0.05),
+    click: () => { tone(900, 0, 0.05, 'triangle', 0.14); noise(0, 0.04, 0.15, 3000, 1); },
+    thunk: () => { tone(180, 0, 0.3, 'sine', 0.5, 60); noise(0, 0.15, 0.35, 400, 1); },
+    pop: () => tone(520, 0, 0.13, 'triangle', 0.22, 1250),
+    flip: () => noise(0, 0.25, 0.3, 2500, 0.6),
+    drum: () => { let k = 0, alive = true; const hit = () => { if (!alive) return; noise(0, 0.09, 0.35, 170 + Math.random() * 60, 1.2); tone(85, 0, 0.08, 'sine', 0.22); k++; setTimeout(hit, Math.max(42, 120 - k * 2)); }; hit(); return () => { alive = false; }; },
+    fanfare: () => {
+      const n = [523.25, 659.25, 783.99, 1046.5];
+      n.forEach((f, i) => { tone(f, i * 0.13, 0.22, 'sawtooth', 0.11); tone(f / 2, i * 0.13, 0.22, 'square', 0.05); });
+      n.forEach(f => tone(f, 0.55, 1.5, 'sawtooth', 0.07)); tone(261.6, 0.55, 1.5, 'square', 0.05);
+      noise(0.55, 1.7, 0.22, 6000, 0.5);
+    },
+    boom: () => { tone(110, 0, 0.6, 'sine', 0.3, 40); noise(0, 0.5, 0.25, 800, 0.6); noise(0.05, 0.9, 0.07, 5000, 0.4); },
+    lose: () => { tone(392, 0, 0.22, 'triangle', 0.16); tone(330, 0.2, 0.22, 'triangle', 0.16); tone(262, 0.4, 0.5, 'triangle', 0.16, 200); },
+    whoosh: () => noise(0, 0.5, 0.25, 1500, 0.4),
+  };
+})();
+
+// ---------- เอฟเฟกต์ภาพ: กระดาษสี พลุ แสงแฟลช ----------
+const FX = (() => {
+  const cv = document.createElement('canvas'); cv.id = 'fx'; document.body.appendChild(cv);
+  const fl = document.createElement('div'); fl.id = 'flash'; document.body.appendChild(fl);
+  const g = cv.getContext('2d'); let P = [], raf = 0;
+  const fit = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
+  fit(); addEventListener('resize', fit);
+  const COLORS = ['#ffd200', '#ffb300', '#ffffff', '#e4002b', '#ff6f91', '#ffe9a6'];
+  function loop() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    P = P.filter(p => p.life > 0 && p.y < cv.height + 60);
+    for (const p of P) {
+      p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.life--; p.rot += p.vr;
+      g.save(); g.globalAlpha = Math.min(1, p.life / 30); g.fillStyle = p.c; g.translate(p.x, p.y);
+      if (p.k === 'c') { g.rotate(p.rot); const h = p.h * Math.abs(Math.cos(p.rot * 2)) + 1; g.fillRect(-p.w / 2, -h / 2, p.w, h); }
+      else { g.beginPath(); g.arc(0, 0, p.w, 0, 7); g.fill(); }
+      g.restore();
+    }
+    raf = P.length ? requestAnimationFrame(loop) : 0;
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  function confetti(n = 220) {
+    const s = devicePixelRatio, W = cv.width, H = cv.height;
+    for (let i = 0; i < n; i++) {
+      const L = i % 2 === 0;
+      P.push({ k: 'c', x: L ? -10 : W + 10, y: H * 0.75, vx: (L ? 1 : -1) * (5 + Math.random() * 15) * s, vy: -(12 + Math.random() * 17) * s, g: 0.33 * s, drag: 0.985,
+        w: (8 + Math.random() * 8) * s, h: (12 + Math.random() * 10) * s, c: COLORS[i % COLORS.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, life: 260 + Math.random() * 140 });
+    }
+    kick();
+  }
+  function rain(n = 120) {
+    const s = devicePixelRatio, W = cv.width;
+    for (let i = 0; i < n; i++) P.push({ k: 'c', x: Math.random() * W, y: -Math.random() * 400 * s, vx: (Math.random() - 0.5) * 2 * s, vy: (2 + Math.random() * 3) * s, g: 0.05 * s, drag: 0.995,
+      w: (8 + Math.random() * 8) * s, h: (12 + Math.random() * 10) * s, c: COLORS[i % COLORS.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25, life: 600 });
+    kick();
+  }
+  function burst(x, y) {
+    SND.boom(); const s = devicePixelRatio, c = COLORS[Math.floor(Math.random() * COLORS.length)];
+    for (let i = 0; i < 100; i++) {
+      const a = Math.random() * Math.PI * 2, v = (2 + Math.random() * 7) * s;
+      P.push({ k: 'd', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0.06 * s, drag: 0.975, w: (2 + Math.random() * 2.5) * s, c: Math.random() < 0.3 ? '#fff' : c, rot: 0, vr: 0, life: 70 + Math.random() * 50 });
+    }
+    kick();
+  }
+  function fireworks(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => burst(cv.width * (0.12 + Math.random() * 0.76), cv.height * (0.1 + Math.random() * 0.35)), i * 380); }
+  function flash() { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+  return { confetti, rain, fireworks, flash, burst };
+})();
+function celebrate(level = 2) {
+  SND.fanfare(); FX.flash();
+  if (level >= 1) FX.confetti(level >= 2 ? 240 : 120);
+  if (level >= 2) { FX.fireworks(5); setTimeout(() => FX.rain(100), 900); }
+}
+const sleep = ms => new Promise(z => setTimeout(z, ms));
+const rnd = n => Math.floor(Math.random() * n);
+const bump = (el, cls = 'hit') => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+// ---------- ลูกเล่นการลุ้น ----------
+const DMODES = {
+  pick: '1. เลือกรางวัล แล้วสุ่มผู้โชคดี',
+  prizeFirst: '2. ประธานสุ่มรางวัล แล้วสุ่มผู้โชคดีมารับ',
+  people: '3. สุ่มคนทีละกลุ่ม แล้วผู้โชคดีกดสุ่มรางวัลเอง',
+  batch: '4. สุ่มหลายคนพร้อมกัน (รางวัลเดียวกัน)',
+  final: '5. คัดออกจนเหลือคนสุดท้าย (รางวัลใหญ่)',
+};
+const NSTYLES = { roll: 'ตัวเลขวิ่ง', digits: 'เปิดทีละหลัก', wheel: 'หมุนวงล้อ', box: 'กล่องของขวัญ' };
+const PSTYLES = { wheel: 'หมุนวงล้อรางวัล', cards: 'เลือกไพ่รางวัล', slot: 'ชื่อรางวัลวิ่ง' };
+let DS = { mode: 'pick', ns: 'roll', ps: 'wheel', n: 10, fin: 5 };
+try { Object.assign(DS, JSON.parse(localStorage.getItem('ny-draw') || '{}')); } catch (e) {}
+const saveDS = () => { try { localStorage.setItem('ny-draw', JSON.stringify(DS)); } catch (e) {} };
+
+function overlay(html) {
+  closeOverlay(); const o = document.createElement('div'); o.id = 'dover'; o.innerHTML = html; document.body.appendChild(o); return o;
+}
+function closeOverlay() { const o = $('dover'); if (o) o.remove(); }
+
+// ตัวเลขวิ่งระหว่างรอผลจากเซิร์ฟเวอร์
+function startRoll(el, quiet) {
+  const pool = S.attendees.map(a => a.number); let k = 0;
+  el.classList.remove('glow'); el.classList.add('rolling');
+  const t = setInterval(() => { el.textContent = pool.length ? pool[rnd(pool.length)] : String(rnd(9999) + 1).padStart(4, '0'); if (!quiet && k++ % 2 === 0) SND.tick(); }, 60);
+  return () => { clearInterval(t); el.classList.remove('rolling'); };
+}
+const NREVEAL = {
+  async roll(el, num) {
+    const stop = startRoll(el); await sleep(1200); stop();
+    const d = num.split('');
+    for (let i = 0; i < 4; i++) {
+      const t0 = Date.now(), dur = i === 3 ? 900 : 380;
+      while (Date.now() - t0 < dur) { el.textContent = d.slice(0, i).join('') + Array.from({ length: 4 - i }, () => rnd(10)).join(''); SND.tick(); await sleep(55); }
+      el.textContent = d.slice(0, i + 1).join('') + Array.from({ length: 3 - i }, () => rnd(10)).join(''); SND.click();
+    }
+    el.textContent = num;
+  },
+  async digits(el, num) {
+    const d = ['?', '?', '?', '?']; el.textContent = d.join('');
+    for (let i = 0; i < 4; i++) {
+      const stop = SND.drum(), t0 = Date.now(), dur = i === 3 ? 2200 : 1000;
+      while (Date.now() - t0 < dur) { d[i] = String(rnd(10)); el.textContent = d.join(''); await sleep(55); }
+      stop(); d[i] = num[i]; el.textContent = d.join(''); SND.thunk(); bump(el); await sleep(i === 2 ? 700 : 400);
+    }
+  },
+  async wheel(el, num) {
+    const others = S.attendees.map(a => a.number).filter(x => x !== num);
+    const labels = []; while (labels.length < 15) labels.push(others.length ? others[rnd(others.length)] : String(rnd(9999) + 1).padStart(4, '0'));
+    const idx = rnd(16); labels.splice(idx, 0, num);
+    await spinWheel('หมุนวงล้อหาผู้โชคดี', labels, idx);
+    el.textContent = num;
+  },
+  async box(el, num) {
+    const o = overlay(`<h2>กล่องนี้เป็นของใคร?</h2><div class="gift shake">${GIFT_SVG}<div class="num">${esc(num)}</div></div>`);
+    const gift = o.querySelector('.gift'); const stop = SND.drum();
+    await sleep(1600); gift.classList.add('fast'); await sleep(1300); stop();
+    gift.classList.remove('shake', 'fast'); gift.classList.add('open'); SND.boom(); FX.flash(); FX.burst(innerWidth * devicePixelRatio / 2, innerHeight * devicePixelRatio * 0.35);
+    await sleep(2200); closeOverlay(); el.textContent = num;
+  },
+};
+const GIFT_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
+  <rect x="30" y="85" width="140" height="105" rx="8" fill="#c8102e" stroke="#ffd200" stroke-width="4"/>
+  <rect x="88" y="85" width="24" height="105" fill="#ffd200"/>
+  <g class="lid"><rect x="22" y="62" width="156" height="30" rx="6" fill="#e01a3c" stroke="#ffd200" stroke-width="4"/>
+  <rect x="88" y="62" width="24" height="30" fill="#ffd200"/>
+  <path d="M100 62 C70 20 40 40 62 58 C72 66 92 64 100 62 C108 64 128 66 138 58 C160 40 130 20 100 62Z" fill="#ffd200" stroke="#b8860b" stroke-width="3"/></g></svg>`;
+
+// วงล้อ: labels = ข้อความแต่ละช่อง, idx = ช่องที่จะหยุด
+function spinWheel(title, labels, idx, ms = 5600) {
+  return new Promise(async done => {
+    const o = overlay(`<h2>${esc(title)}</h2><canvas class="wheel" width="1000" height="1000"></canvas>`);
+    const cv = o.querySelector('canvas'), g = cv.getContext('2d'), N = labels.length, seg = Math.PI * 2 / N;
+    const crest = await loadCrest().catch(() => null);
+    const COL = [['#c8102e', '#fff'], ['#ffd200', '#7a0a1e'], ['#8f0a20', '#ffe9a6'], ['#ffb300', '#5c0716']];
+    const fs = Math.max(22, Math.min(64, 900 / Math.max(...labels.map(l => l.length * 1.0 + 2)) , 1400 / N));
+    function draw(rot, hi) {
+      g.clearRect(0, 0, 1000, 1000); const C = 500, R = 470;
+      g.beginPath(); g.arc(C, C, R + 22, 0, 7); g.fillStyle = '#ffd200'; g.fill();
+      for (let i = 0; i < N; i++) {
+        const a0 = rot + i * seg; g.beginPath(); g.moveTo(C, C); g.arc(C, C, R, a0, a0 + seg); g.closePath();
+        const c = COL[(N % 2 && i === N - 1) ? 2 : i % 4]; g.fillStyle = hi === i ? '#fff6cf' : c[0]; g.fill();
+        g.strokeStyle = '#ffd20088'; g.lineWidth = 2; g.stroke();
+        g.save(); g.translate(C, C); g.rotate(a0 + seg / 2); g.fillStyle = hi === i ? '#b3001b' : c[1];
+        g.font = `600 ${fs}px Kanit, sans-serif`; g.textAlign = 'right'; g.textBaseline = 'middle';
+        let t = labels[i]; while (g.measureText(t).width > R - 120 && t.length > 2) t = t.slice(0, -2) + '…';
+        g.fillText(t, R - 24, 0); g.restore();
+      }
+      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.beginPath(); g.arc(C + Math.cos(a) * (R + 11), C + Math.sin(a) * (R + 11), 6, 0, 7); g.fillStyle = i % 2 ? '#fff' : '#c8102e'; g.fill(); }
+      g.beginPath(); g.arc(C, C, 95, 0, 7); g.fillStyle = '#fff8e1'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#ffd200'; g.stroke();
+      if (crest) { const h = 150, w = h * crest.width / crest.height; g.drawImage(crest, C - w / 2, C - h / 2, w, h); }
+      g.beginPath(); g.moveTo(C - 34, 4); g.lineTo(C + 34, 4); g.lineTo(C, 78); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#b3001b'; g.stroke();
+    }
+    const target = -Math.PI / 2 - (idx + 0.5) * seg + (Math.random() - 0.5) * seg * 0.6 + Math.PI * 2 * (6 + rnd(3));
+    const t0 = performance.now(); let lastSeg = -1;
+    const at = rot => Math.floor((((-Math.PI / 2 - rot) % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2) / seg);
+    SND.whoosh();
+    (function frame(now) {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 4), rot = target * e;
+      draw(rot); const s = at(rot); if (s !== lastSeg) { lastSeg = s; SND.tick(); }
+      if (k < 1) return requestAnimationFrame(frame);
+      SND.thunk(); let b = 0;
+      const blink = setInterval(() => { draw(rot, b++ % 2 ? -1 : idx); if (b > 6) { clearInterval(blink); setTimeout(() => { closeOverlay(); done(); }, 500); } }, 180);
+    })(t0);
+  });
+}
+// วงล้อรางวัล
+async function prizeWheel(prize) {
+  let names = remaining().filter(p => p.left > 0).map(p => p.name);
+  if (!names.includes(prize)) names.push(prize);
+  names = names.filter(n => n !== prize).sort(() => Math.random() - 0.5).slice(0, 15); names.splice(rnd(names.length + 1), 0, prize);
+  while (names.length < 8) names = names.concat(names);
+  const idxs = names.map((n, i) => n === prize ? i : -1).filter(i => i >= 0);
+  await spinWheel('หมุนวงล้อรางวัล', names, idxs[rnd(idxs.length)]);
+}
+async function prizeSlot(prize) {
+  const names = remaining().filter(p => p.left > 0).map(p => p.name); if (!names.length) names.push(prize);
+  const o = overlay(`<h2>ลุ้นรางวัล</h2><div class="slot"></div>`), el = o.querySelector('.slot');
+  let d = 50;
+  while (d < 420) { el.textContent = names[rnd(names.length)]; SND.tick(); await sleep(d); d *= 1.09; }
+  el.textContent = prize; bump(el, 'in'); SND.thunk(); await sleep(1500); closeOverlay();
+}
+// เลือกไพ่: getPrize() จะถูกเรียกตอนกดเลือกไพ่ แล้วคืนชื่อรางวัล
+function prizeCards(getPrize, who) {
+  return new Promise(resolve => {
+    const names = remaining().filter(p => p.left > 0).map(p => p.name);
+    const K = Math.max(4, Math.min(8, names.length + 2));
+    const o = overlay(`<h2>${who ? esc(who) + ' ' : ''}เลือกไพ่ 1 ใบ</h2><div class="tip">แตะไพ่ที่ชอบ แล้วลุ้นรางวัล</div>
+      <div class="cards" style="grid-template-columns:repeat(${K},1fr);width:min(94vw,${K * 200}px)">${Array.from({ length: K }, (_, i) => `<div class="pcard" data-i="${i}"><div class="bk"><img src="crest.png" alt=""></div><div class="fr"></div></div>`).join('')}</div>`);
+    const wrap = o.querySelector('.cards');
+    wrap.addEventListener('click', async e => {
+      const c = e.target.closest('.pcard'); if (!c || wrap.classList.contains('picked')) return;
+      wrap.classList.add('picked'); SND.click(); const stop = SND.drum();
+      let prize; try { prize = await getPrize(); } catch (err) { stop(); closeOverlay(); return resolve({ error: err }); }
+      await sleep(900); stop();
+      c.querySelector('.fr').textContent = prize; c.classList.add('flip', 'mine'); SND.flip(); SND.thunk();
+      await sleep(1300);
+      const pool = names.filter(n => n !== prize);
+      for (const x of wrap.querySelectorAll('.pcard:not(.mine)')) { x.querySelector('.fr').textContent = pool.length ? pool[rnd(pool.length)] : prize; x.classList.add('flip', 'dim'); }
+      SND.flip(); await sleep(1800); closeOverlay(); resolve({ prize });
+    });
+  });
+}
+async function revealPrize(prize) {
+  if (DS.ps === 'slot') return prizeSlot(prize);
+  return prizeWheel(prize);
+}
+function pickPrizeLocal() {
+  const r = remaining().filter(p => p.left > 0), tot = r.reduce((s, p) => s + p.left, 0);
+  if (!tot) throw new Error('รางวัลหมดแล้ว');
+  let x = Math.random() * tot; for (const p of r) if ((x -= p.left) < 0) return p.name; return r[r.length - 1].name;
+}
+
+// ---------- หน้าสุ่ม ----------
+let shown = false, last = null, plainChosen = false, busy = false;
+let bPrize = '';            // โหมด 2: รางวัลที่สุ่มได้ รอสุ่มคน
+let cPhase = 'people', cCur = ''; // โหมด 3
+let grid = [];              // การ์ดในตาราง: {id, number, name, group, prize, state}
+const pendingList = () => S.winners.filter(w => w.pending && !w.skipped);
+
+function fillSel(id, obj, val) { $(id).innerHTML = Object.entries(obj).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''); $(id).value = val; }
+fillSel('dmode', DMODES, DS.mode); fillSel('dns', NSTYLES, DS.ns); fillSel('dps', PSTYLES, DS.ps);
+$('dmode').addEventListener('change', () => { DS.mode = $('dmode').value; saveDS(); resetStage(); paintDraw(); });
+$('dns').addEventListener('change', () => { DS.ns = $('dns').value; saveDS(); });
+$('dps').addEventListener('change', () => { DS.ps = $('dps').value; saveDS(); });
+$('dn').addEventListener('change', () => { const v = Math.max(1, Math.min(100, parseInt($('dn').value, 10) || 1)); if (DS.mode === 'final') DS.fin = Math.max(2, Math.min(12, v)); else DS.n = v; saveDS(); paintDraw(); });
+const paintSnd = () => { $('dsnd').textContent = SND.on ? '🔊 เสียงเปิด' : '🔇 เสียงปิด'; };
+$('dsnd').addEventListener('click', () => { SND.on = !SND.on; SND.unlock(); paintSnd(); if (SND.on) SND.pop(); }); paintSnd();
+
+function resetStage() {
+  last = null; bPrize = ''; cCur = ''; grid = []; shown = false;
+  cPhase = 'people';
+  $('dnum').textContent = '----'; $('dnum').classList.remove('glow'); $('dwho').textContent = ''; $('dshow').textContent = 'ดูชื่อ';
+}
+
 async function openDraw() {
   show('draw'); $('derr').textContent = '';
-  try { S = await api('state'); paintDraw(); } catch (e) { $('derr').textContent = e.message; }
+  try {
+    S = await api('state');
+    if (DS.mode === 'people' && pendingList().length && !busy) { cPhase = 'prize'; grid = pendingList().map(w => ({ ...w, state: 'wait' })); cCur = grid[0].id; focusCur(); }
+    paintDraw();
+  } catch (e) { $('derr').textContent = e.message; }
 }
+
 function paintDraw() {
+  const m = DS.mode, rem = remaining();
+  // ตัวเลือกรางวัล
   const cur = $('dsel').value;
-  const opts = remaining().map(p => `<option value="${esc(p.name)}" ${p.left <= 0 ? 'disabled' : ''}>${esc(p.name)} (เหลือ ${Math.max(0, p.left)}/${p.qty})</option>`);
-  $('dsel').innerHTML = opts.join('') + '<option value="">สุ่มเลขอย่างเดียว ไม่ผูกรางวัล</option>';
-  const firstOpen = remaining().find(p => p.left > 0);
+  $('dsel').innerHTML = rem.map(p => `<option value="${esc(p.name)}" ${p.left <= 0 ? 'disabled' : ''}>${esc(p.name)} (เหลือ ${Math.max(0, p.left)}/${p.qty})</option>`).join('')
+    + (m === 'pick' ? '<option value="">สุ่มเลขอย่างเดียว ไม่ผูกรางวัล</option>' : '');
+  const firstOpen = rem.find(p => p.left > 0);
   const keep = (cur || plainChosen) && [...$('dsel').options].some(o => o.value === cur && !o.disabled);
   $('dsel').value = keep ? cur : (firstOpen ? firstOpen.name : '');
-  $('dprize').textContent = $('dsel').value;
-  $('dwins').innerHTML = S.winners.length ? 'ออกแล้ว: ' + S.winners.slice().reverse().map(w => `<span class="${w.skipped ? 'sk' : ''}">${esc(w.number)}${w.prize ? ' · ' + esc(w.prize) : ''}</span>`).join('') : '';
+  const prizeSel = ['pick', 'batch', 'final'].includes(m);
+  $('dsel').classList.toggle('hidden', !prizeSel || busy);
+  // แถบตั้งค่า
+  $('lns').classList.toggle('hidden', !['pick', 'prizeFirst'].includes(m));
+  $('lps').classList.toggle('hidden', !['prizeFirst', 'people'].includes(m));
+  $('ln').classList.toggle('hidden', !['people', 'batch', 'final'].includes(m) || (m === 'people' && cPhase === 'prize'));
+  $('lnt').textContent = m === 'final' ? 'ผู้เข้ารอบ' : 'จำนวนคน';
+  if (m === 'batch') { const l = (rem.find(p => p.name === $('dsel').value) || {}).left || 1; $('dn').max = Math.max(1, l); if (DS.n > l) DS.n = Math.max(1, l); }
+  $('dn').value = m === 'final' ? DS.fin : DS.n;
+  // พื้นที่แสดงผล
+  const useGrid = m === 'batch' || m === 'final' || (m === 'people' && (cPhase === 'people' || !cCur));
+  const bigOn = !useGrid || (m === 'people' && cPhase === 'prize' && cCur);
+  $('dnum').classList.toggle('hidden', !bigOn && grid.length > 0);
+  $('dgrid').classList.toggle('hidden', !grid.length);
+  $('draw').classList.toggle('hasgrid', grid.length > 0);
+  $('draw').classList.toggle('withgrid', grid.length > 0 && !$('dnum').classList.contains('hidden'));
+  if (!busy && !(m === 'people' && cPhase === 'prize')) {
+    if (m === 'prizeFirst') $('dprize').textContent = bPrize || 'กดสุ่มรางวัลก่อน';
+    else if (m === 'people') $('dprize').textContent = 'สุ่มผู้โชคดีทีละกลุ่ม';
+    else if (!last && !grid.length) $('dprize').textContent = $('dsel').value;
+  }
+  paintGrid();
+  // ปุ่มหลัก
+  const go = $('dgo'), b2 = $('d2'); b2.classList.add('hidden');
+  if (m === 'pick') go.textContent = 'สุ่ม';
+  else if (m === 'prizeFirst') go.textContent = bPrize ? 'สุ่มผู้โชคดีมารับ' : 'สุ่มรางวัล';
+  else if (m === 'batch') go.textContent = `สุ่ม ${DS.n} คนพร้อมกัน`;
+  else if (m === 'final') go.textContent = `เริ่มลุ้น (${DS.fin} คนเข้ารอบ)`;
+  else if (m === 'people') {
+    const pend = pendingList().length;
+    if (cPhase === 'people') { go.textContent = `สุ่มผู้โชคดี ${DS.n} คน`; if (pend) { b2.classList.remove('hidden'); b2.textContent = `ไปสุ่มรางวัล (${pend} คนรอ) →`; } }
+    else { go.textContent = cCur ? '🎁 กดสุ่มรางวัล' : 'เลือกหมายเลขที่จะสุ่มรางวัล'; b2.classList.remove('hidden'); b2.textContent = '← สุ่มคนกลุ่มใหม่'; }
+  }
+  go.disabled = busy || (m === 'people' && cPhase === 'prize' && !cCur);
+  $('dundo').classList.toggle('hidden', m === 'batch' || (m === 'people' && !cCur));
+  $('dundo').textContent = 'ข้าม (ไม่อยู่ในงาน)'; $('dundo').dataset.arm = '';
+  const hints = {
+    pick: 'กด Space เพื่อสุ่ม · ถ้าเจ้าของเลขไม่อยู่ กด "ข้าม" รางวัลจะกลับมาให้สุ่มใหม่',
+    prizeFirst: 'ประธานกดสุ่มรางวัล จากนั้นกดสุ่มผู้โชคดีมารับรางวัลนั้น',
+    people: cPhase === 'people' ? 'สุ่มรายชื่อก่อน แล้วกด "ไปสุ่มรางวัล" ให้ผู้โชคดีขึ้นมากดเอง' : 'แตะหมายเลขของคนที่ขึ้นมา แล้วให้เขากด "กดสุ่มรางวัล" เอง',
+    batch: 'แตะการ์ดเลขที่ไม่อยู่ 2 ครั้งเพื่อข้าม แล้วกดสุ่มเพิ่มแทนได้',
+    final: 'ระบบจะคัดออกทีละคนจนเหลือผู้ชนะ 1 คน',
+  };
+  $('dhint').textContent = hints[m];
+  $('dwins').innerHTML = S.winners.length ? 'ออกแล้ว: ' + S.winners.slice().reverse().slice(0, 80).map(w => `<span class="${w.skipped ? 'sk' : ''}">${esc(w.number)}${w.prize ? ' · ' + esc(w.prize) : w.pending ? ' · รอสุ่มรางวัล' : ''}</span>`).join('') : '';
 }
-let plainChosen = false;
-$('dsel').addEventListener('change', () => { plainChosen = $('dsel').value === ''; $('dprize').textContent = $('dsel').value; });
-$('dgo').addEventListener('click', async () => {
-  const b = $('dgo'); b.disabled = true; $('derr').textContent = ''; $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
-  const el = $('dnum'); el.classList.add('rolling');
-  const pool = S.attendees.map(a => a.number); const t0 = Date.now();
-  const roll = setInterval(() => { el.textContent = pool.length ? pool[Math.floor(Math.random() * pool.length)] : String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); }, 60);
-  try {
-    const prize = $('dsel').value;
-    const r = await api('draw', { prize });
-    await new Promise(z => setTimeout(z, Math.max(0, 2600 - (Date.now() - t0))));
-    clearInterval(roll); el.classList.remove('rolling');
-    S = r; last = r.picked; el.textContent = last.number; paintDraw(); $('dprize').textContent = last.prize;
-  } catch (e) { clearInterval(roll); el.classList.remove('rolling'); el.textContent = '----'; $('derr').textContent = e.message; }
-  b.disabled = false;
+function paintGrid() {
+  const el = $('dgrid'); el.classList.toggle('few', grid.length <= 6);
+  el.innerHTML = grid.map((c, i) => `<div class="gcard ${c.state || ''} ${c.id === cCur ? 'cur' : ''}" data-i="${i}">
+    <b>${esc(c.shown || c.number)}</b><small>${shown && c.name ? esc(c.name) : '&nbsp;'}</small><small class="pz">${c.state === 'sk' ? 'ข้าม' : c.prize ? esc(c.prize) : c.state === 'wait' ? 'รอสุ่มรางวัล' : '&nbsp;'}</small></div>`).join('');
+}
+$('dsel').addEventListener('change', () => { plainChosen = $('dsel').value === ''; if (DS.mode === 'batch') DS.n = Math.max(1, (remaining().find(p => p.name === $('dsel').value) || {}).left || 1); last = null; grid = []; paintDraw(); $('dprize').textContent = $('dsel').value; });
+
+async function primary() {
+  if (busy) return; SND.unlock();
+  $('derr').textContent = ''; busy = true; paintDraw();
+  try { await ({ pick: doPick, prizeFirst: doPrizeFirst, people: doPeople, batch: doBatch, final: doFinal })[DS.mode](); }
+  catch (e) { $('derr').textContent = e.message; $('dnum').classList.remove('rolling'); closeOverlay(); }
+  busy = false; paintDraw();
+}
+$('dgo').addEventListener('click', primary);
+
+// เปิดเผยเลข 1 คนตามลูกเล่นที่เลือก
+async function revealOne(call, prize) {
+  const el = $('dnum'); grid = []; paintDraw(); $('dnum').classList.remove('hidden');
+  $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
+  const stop = startRoll(el, DS.ns !== 'roll'); let r;
+  try { r = await call(); } finally { stop(); }
+  await NREVEAL[DS.ns](el, r.picked.number);
+  S = r; last = r.picked; el.textContent = last.number; el.classList.add('glow'); bump(el);
+  $('dprize').textContent = prize ? '🎉 ' + prize : 'ผู้โชคดี'; bump($('dprize'), 'in');
+  celebrate(2);
+}
+async function doPick() { const prize = $('dsel').value; await revealOne(() => api('draw', { prize }), prize); }
+async function doPrizeFirst() {
+  if (!bPrize) {
+    const prize = pickPrizeLocal(); $('dnum').textContent = '----'; $('dnum').classList.remove('glow'); $('dwho').textContent = ''; last = null;
+    if (DS.ps === 'cards') { const r = await prizeCards(async () => prize, 'ประธาน'); if (r.error) throw r.error; }
+    else await revealPrize(prize);
+    bPrize = prize; $('dprize').textContent = '🎁 ' + prize; bump($('dprize'), 'in'); SND.fanfare(); FX.confetti(90);
+    return;
+  }
+  const prize = bPrize; await revealOne(() => api('draw', { prize }), prize); bPrize = '';
+}
+async function doPeople() {
+  if (cPhase === 'people') {
+    const r = await api('drawMany', { n: DS.n });
+    grid = []; last = null; $('dprize').textContent = `ผู้โชคดี ${r.picks.length} คน`;
+    await popCards(r.picks.map(p => ({ ...p, state: 'wait' })));
+    S = r; celebrate(1); return;
+  }
+  // ผู้โชคดีกดสุ่มรางวัลเอง
+  const c = grid.find(x => x.id === cCur); if (!c) return;
+  let res;
+  if (DS.ps === 'cards') { const r = await prizeCards(() => api('drawPrize', { id: c.id }).then(x => (res = x, x.prize)), 'หมายเลข ' + c.number); if (r.error) throw r.error; }
+  else { const stop = SND.drum(); try { res = await api('drawPrize', { id: c.id }); } finally { stop(); } await revealPrize(res.prize); }
+  S = res; c.prize = res.prize; c.state = 'done';
+  $('dprize').textContent = '🎉 ' + res.prize; bump($('dprize'), 'in'); $('dnum').classList.add('glow'); celebrate(2);
+  await sleep(2600); nextCur();
+}
+function nextCur() {
+  const n = grid.find(x => x.state === 'wait'); cCur = n ? n.id : '';
+  if (!n && !pendingList().length) { $('dprize').textContent = 'ครบกลุ่มนี้แล้ว กด "สุ่มคนกลุ่มใหม่" ได้เลย'; }
+  focusCur(); paintDraw();
+}
+function focusCur() {
+  const c = grid.find(x => x.id === cCur); const el = $('dnum');
+  if (!c) { el.textContent = '----'; $('dwho').textContent = ''; return; }
+  el.textContent = c.number; el.classList.remove('glow'); bump(el);
+  $('dprize').textContent = `เชิญหมายเลข ${c.number} กดสุ่มรางวัล`;
+  $('dwho').textContent = shown ? c.name + (c.group ? ' · ' + c.group : '') : '';
+}
+$('d2').addEventListener('click', () => {
+  if (busy) return;
+  if (cPhase === 'people') { cPhase = 'prize'; grid = pendingList().map(w => ({ ...w, state: 'wait' })); cCur = grid[0] ? grid[0].id : ''; focusCur(); }
+  else { cPhase = 'people'; cCur = ''; grid = []; $('dnum').textContent = '----'; $('dwho').textContent = ''; }
+  paintDraw();
 });
+$('dgrid').addEventListener('click', async e => {
+  const el = e.target.closest('.gcard'); if (!el || busy) return; const c = grid[+el.dataset.i]; if (!c) return;
+  if (DS.mode === 'people' && cPhase === 'prize' && c.state === 'wait') { cCur = c.id; SND.click(); focusCur(); paintDraw(); return; }
+  if (DS.mode === 'batch' && c.state !== 'sk') {
+    if (!el.classList.contains('arm')) { el.classList.add('arm'); el.querySelector('.pz').textContent = 'แตะอีกครั้งเพื่อข้าม'; setTimeout(() => paintGrid(), 3000); return; }
+    try { S = await api('skipWin', { id: c.id }); c.state = 'sk'; DS.n = Math.max(1, (remaining().find(p => p.name === c.prize) || {}).left || 1); paintDraw(); } catch (err) { $('derr').textContent = err.message; }
+  }
+});
+// การ์ดเด้งขึ้นทีละใบ
+async function popCards(list) {
+  grid = []; paintDraw(); $('dnum').classList.add('hidden'); $('dgrid').classList.remove('hidden');
+  const per = Math.max(140, Math.min(650, 6500 / list.length));
+  for (const p of list) {
+    const c = { ...p, shown: '----' }; grid.push(c); paintGrid();
+    const card = $('dgrid').lastElementChild; card.classList.add('pop'); SND.pop();
+    const b = card.querySelector('b'), t0 = Date.now();
+    while (Date.now() - t0 < per * 0.7) { b.textContent = String(rnd(10000)).padStart(4, '0'); await sleep(50); }
+    delete c.shown; b.textContent = c.number; SND.click(); await sleep(per * 0.3);
+  }
+  paintGrid();
+}
+async function doBatch() {
+  const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
+  $('dprize').textContent = prize; last = null; const stop = SND.drum(); let r;
+  try { r = await api('drawMany', { n: DS.n, prize }); } finally { stop(); }
+  await popCards(r.picks.map(p => ({ ...p, state: 'done' })));
+  S = r; $('dprize').textContent = `🎉 ${prize} · ${r.picks.length} รางวัล`; bump($('dprize'), 'in'); celebrate(2);
+}
+async function doFinal() {
+  const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
+  $('dprize').textContent = prize; $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
+  const r = await api('draw', { prize, decoys: DS.fin - 1 });
+  const list = [r.picked, ...(r.decoys || [])].sort(() => Math.random() - 0.5).map(p => ({ ...p, state: '', prize: '' }));
+  $('dprize').textContent = `${prize} · ผู้เข้ารอบ ${list.length} คน`;
+  await popCards(list); await sleep(900);
+  const decoys = grid.filter(c => c.id !== r.picked.id).sort(() => Math.random() - 0.5);
+  const stop = SND.drum();
+  for (let i = 0; i < decoys.length; i++) {
+    await sleep(i >= decoys.length - 1 ? 2600 : 1500);
+    decoys[i].state = 'out'; paintGrid(); SND.lose();
+    $('dprize').textContent = decoys.length - i - 1 > 1 ? `เหลือ ${decoys.length - i} คน` : 'คนสุดท้าย!';
+  }
+  stop();
+  const w = grid.find(c => c.id === r.picked.id); w.state = 'winner'; w.prize = prize; paintGrid();
+  S = r; last = r.picked; $('dprize').textContent = '🏆 ' + prize; bump($('dprize'), 'in'); celebrate(2);
+}
 $('dshow').addEventListener('click', () => {
-  if (!last) return; shown = !shown;
-  $('dwho').textContent = shown ? last.name + (last.group ? ' · ' + last.group : '') : '';
-  $('dshow').textContent = shown ? 'ซ่อนชื่อ' : 'ดูชื่อ';
+  shown = !shown; $('dshow').textContent = shown ? 'ซ่อนชื่อ' : 'ดูชื่อ';
+  const m = DS.mode;
+  if (m === 'people' && cCur) focusCur();
+  else if (last && (m === 'pick' || m === 'prizeFirst' || m === 'final')) { $('dwho').textContent = shown ? last.name + (last.group ? ' · ' + last.group : '') : ''; if (shown) bump($('dwho'), 'in'); }
+  paintGrid();
 });
 $('dundo').addEventListener('click', async () => {
-  const w = [...S.winners].reverse().find(x => !x.skipped); if (!w) return;
-  const b = $('dundo');
-  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'ยืนยันข้ามเลข ' + w.number + '?'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'ข้าม (ไม่อยู่ในงาน)'; }, 4000); return; }
-  b.dataset.arm = ''; b.textContent = 'ข้าม (ไม่อยู่ในงาน)';
-  try { S = await api('skipWin'); last = null; $('dnum').textContent = '----'; $('dwho').textContent = 'ข้ามเลข ' + w.number + ' แล้ว กดสุ่มใหม่ได้เลย'; paintDraw(); } catch (e) { $('derr').textContent = e.message; }
+  const m = DS.mode, b = $('dundo');
+  const target = m === 'people' ? grid.find(x => x.id === cCur) : last;
+  if (!target) return;
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'ยืนยันข้ามเลข ' + target.number + '?'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'ข้าม (ไม่อยู่ในงาน)'; }, 4000); return; }
+  b.dataset.arm = '';
+  try {
+    S = await api('skipWin', { id: target.id });
+    if (m === 'people') { target.state = 'sk'; nextCur(); $('dhint').textContent = 'ข้ามเลข ' + target.number + ' แล้ว'; return; }
+    if (m === 'prizeFirst') bPrize = last.prize;
+    if (m === 'final') grid = [];
+    last = null; $('dnum').textContent = '----'; $('dnum').classList.remove('glow'); $('dnum').classList.remove('hidden');
+    paintDraw(); $('dwho').textContent = 'ข้ามเลข ' + target.number + ' แล้ว กดสุ่มใหม่ได้เลย';
+  } catch (e) { $('derr').textContent = e.message; }
 });
-addEventListener('keydown', e => { if (!$('v-draw').classList.contains('hidden') && (e.code === 'Space' || e.code === 'Enter') && e.target === document.body) { e.preventDefault(); $('dgo').click(); } });
+addEventListener('keydown', e => {
+  if ($('v-draw').classList.contains('hidden') || $('dover') && $('dover').querySelector('.cards')) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && (e.target === document.body || e.target.id === 'dgo')) { e.preventDefault(); primary(); }
+});
 
 // ---------- ผู้ดูแล ----------
 async function openAdmin() {
@@ -579,13 +1107,13 @@ function paintAdmin() {
   const on = S.attendees.filter(a => a.onSite === 'ใช่').length;
   $('sCount').textContent = S.attendees.length; $('sOn').textContent = `ยืนยันตำแหน่งในงาน ${on} คน`;
   const totalQty = S.prizes.reduce((s, p) => s + p.qty, 0);
-  $('sWin').textContent = S.winners.filter(w => !w.skipped).length; $('sPrize').textContent = `รางวัลทั้งหมด ${totalQty} ชิ้น`;
+  $('sWin').textContent = S.winners.filter(w => !w.skipped && !w.pending).length; $('sPrize').textContent = `รางวัลทั้งหมด ${totalQty} ชิ้น`;
   const v = S.venue || {};
   $('venueTxt').textContent = v.set ? `ตั้งไว้ที่ ${(+v.lat).toFixed(5)}, ${(+v.lng).toFixed(5)} รัศมี ${v.radius} ม.` : 'ยังไม่ได้ตั้งจุดจัดงาน ระบบจึงยังตรวจไม่ได้ว่าใครอยู่ในงาน';
   if (v.radius) $('vrad').value = v.radius;
   $('ptb').innerHTML = remaining().map(p => `<tr><td class="n">${p.order}</td><td>${esc(p.name)}</td><td class="n">${p.qty}</td><td class="n">${p.qty - p.left}</td><td>${esc(p.sponsor)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">ยังไม่มีรางวัล โหลดแม่แบบแล้วอัปโหลดได้เลย</td></tr>';
   paintAtt();
-  $('wtb').innerHTML = S.winners.slice().reverse().map(w => `<tr><td class="n">${esc(w.number)}</td><td>${esc(w.name)}</td><td>${esc(w.prize)}</td><td>${w.skipped ? 'ข้าม (ไม่อยู่)' : 'ได้รางวัล'}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">ยังไม่มี</td></tr>';
+  $('wtb').innerHTML = S.winners.slice().reverse().map(w => `<tr><td class="n">${esc(w.number)}</td><td>${esc(w.name)}</td><td>${esc(w.prize)}</td><td>${w.skipped ? 'ข้าม (ไม่อยู่)' : w.pending ? 'รอสุ่มรางวัล' : 'ได้รางวัล'}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">ยังไม่มี</td></tr>';
   $('regPill').textContent = S.regOpen ? 'เปิดรับอยู่' : 'ปิดอยู่'; $('regPill').className = 'pill ' + (S.regOpen ? 'on' : 'off');
   $('regBtn').textContent = S.regOpen ? 'ปิดรับลงทะเบียน' : 'เปิดรับลงทะเบียน';
 }
