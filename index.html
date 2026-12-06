@@ -94,7 +94,7 @@ body{padding-bottom:76px}
 body.fs{padding-bottom:0}
 #topnav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:5px;border-radius:40px;background:#5c0716e6;border:2px solid var(--gold);box-shadow:0 6px 20px #0005;max-width:calc(100vw - 16px);overflow-x:auto}
 #topnav a,#topnav button{flex:none;display:inline-flex;align-items:center;min-height:max(42px,2.4vw);padding:6px max(14px,.9vw);border-radius:30px;border:0;background:transparent;color:#ffe9a8;font:500 max(15px,.85vw) Kanit,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
-#topnav a.on{background:var(--yel);color:#5c0716}
+#topnav a.on,#topnav #moreBtn.on{background:var(--yel);color:#5c0716}
 #topnav button{background:#ffffff1a;color:#fff}
 body.fs #topnav,body.fs #mockbar{display:none!important}
 body.walling #topnav{bottom:auto;top:12px;transition:opacity .4s}body.walling.idle #topnav:not(:hover):not(:focus-within){opacity:0}
@@ -226,6 +226,76 @@ body.fs #draw .crest{margin-top:0}
 .wqr{position:absolute;right:2vw;top:2.4vh;background:#fffaf0;color:var(--red2);border:.4vh solid var(--yel);border-radius:1.6vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;display:flex;gap:1.2vh;align-items:center;font-family:Kanit;box-shadow:0 1vh 3vh #0006;z-index:3;line-height:1.2}
 .wqr canvas{width:15vh;height:15vh;display:block}.wqr b{display:block;font-size:3vh}.wqr span{display:block;font-size:2.2vh;color:var(--red)}.wqr small{display:block;font-size:1.8vh;color:#7a5a4a;margin-top:.5vh}
 #wall.showing .wqr{transform:scale(.8);transform-origin:top right}
+/* เมนูเพิ่มเติม */
+#morenav{position:fixed;left:50%;bottom:max(70px,calc(2.4vw + 30px));transform:translateX(-50%);z-index:51;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:18px;background:#5c0716f2;border:2px solid var(--gold);box-shadow:0 10px 30px #0007;width:min(460px,calc(100vw - 16px))}
+#morenav a{display:block;padding:10px 14px;border-radius:12px;color:#ffe9a8;font:500 max(15px,.85vw) Kanit,sans-serif;text-decoration:none}
+#morenav a:hover,#morenav a.on{background:var(--yel);color:#5c0716}
+body.walling #morenav{bottom:auto;top:max(70px,calc(2.4vw + 30px))}
+body.fs #morenav{display:none!important}
+/* สแกนรับรางวัล */
+.scanbox{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto;background:#2b030b;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+.scanbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanbox .scanframe{position:absolute;inset:18%;border:4px solid var(--yel);border-radius:16px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.scanbox p{position:relative;color:#fff;padding:20px;z-index:1}
+.scanbox.live p{display:none}
+.cres-num{font-family:Kanit;font-size:72px;font-weight:700;color:var(--red);line-height:1;text-align:center}
+.cres-name{text-align:center;font-family:Kanit;font-size:24px}
+.cres-w{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:18px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.cres-w.ok{border-color:#1f7a3a;background:#e9f7ee}.cres-w.dup{border-color:#d0213f;background:#fde8eb}
+.cres-big{font-family:Kanit;font-size:26px;text-align:center;padding:10px;border-radius:12px;margin-top:12px}
+.cres-big.ok{background:#1f7a3a;color:#fff}.cres-big.no{background:#777;color:#fff}.cres-big.dup{background:#d0213f;color:#fff}
+/* จอผู้ได้รางวัล / ผลโหวต */
+#wins,#votes{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;color:#fff;background:var(--pat-gold) repeat,radial-gradient(ellipse at 50% 30%,#c8183a,#5c0716);background-size:96px,auto;overflow:hidden}
+.wh{display:flex;align-items:center;gap:2vw;padding:3vh 4vw 2vh;border-bottom:.5vh solid var(--yel);background:#0003}
+.wh img{height:12vh;filter:drop-shadow(0 .6vh 1.2vh #0006)}.wh small{font:500 2.6vh Kanit;color:var(--yel)}.wh h1{font-size:7vh;font-family:Kanit}
+.wh>div:nth-child(2){flex:1}.wn{text-align:center;font-family:Kanit;line-height:1}.wn b{display:block;font-size:8vh;color:var(--yel)}.wn span{font-size:2.6vh}
+.wlist{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+#wlist{padding:3vh 5vw}
+#wlist.roll{animation:wscroll linear infinite}
+@keyframes wscroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.wr{display:grid;grid-template-columns:auto 1fr auto;gap:3vw;align-items:center;padding:1.6vh 2.4vw;margin-bottom:1.4vh;border-radius:1.6vh;background:#fffaf0;color:#2a1215;box-shadow:0 .6vh 0 #0003;font-family:Kanit}
+.wr b{font-size:6vh;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}.wr .nm{font-size:3.6vh;line-height:1.2}.wr .nm small{display:block;font:2.2vh Sarabun;color:#7a5a4a}
+.wr .pz{font-size:3.4vh;color:#7d0a1f;text-align:right;max-width:38vw}
+.wr.new{animation:popIn .7s cubic-bezier(.2,1.6,.4,1)}
+.wempty{text-align:center;font:4vh Kanit;opacity:.8;margin-top:20vh}
+.vsbars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.8vh;padding:3vh 22vw 3vh 4vw}
+.vb{display:grid;grid-template-columns:9vh 1fr;gap:1.6vw;align-items:center;font-family:Kanit}
+.vb img,.vb .ph{width:9vh;height:9vh;border-radius:50%;object-fit:cover;border:.4vh solid var(--yel);background:#fffaf0;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:4vh;font-weight:700}
+.vb .tr{position:relative;height:7vh;background:#0004;border-radius:3.5vh;overflow:hidden}
+.vb .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffb300,#ffd200);border-radius:3.5vh;transition:width 1.2s cubic-bezier(.2,1,.3,1);min-width:7vh}
+.vb .lb{position:absolute;left:2vh;top:0;bottom:0;display:flex;align-items:center;font-size:3.4vh;color:#5c0716;white-space:nowrap;z-index:1}
+.vb .ct{position:absolute;right:2vh;top:0;bottom:0;display:flex;align-items:center;font-size:3.6vh;font-weight:700;color:#fff;z-index:1;text-shadow:0 .2vh .4vh #0008}
+.vb.lead .fill{background:linear-gradient(90deg,#ffd200,#fff1a6);box-shadow:0 0 3vh #ffd200}
+.vsqr{position:absolute;right:2.5vw;bottom:4vh;background:#fffaf0;color:var(--red2);border:.4vh solid var(--yel);border-radius:1.6vh;padding:1.2vh;text-align:center;font-family:Kanit;line-height:1.2}
+.vsqr canvas{width:16vw;max-width:26vh;height:auto;display:block}.vsqr b{display:block;font-size:3vh}.vsqr span{font-size:2vh;color:var(--red)}
+.vcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
+.vc{margin:0;border:3px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer;background:var(--bg);position:relative;font-weight:600}
+.vc input{position:absolute;opacity:0;pointer-events:none}
+.vc img,.vc .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff3c4;font:700 40px Kanit;color:var(--red)}
+.vc:has(input:checked){border-color:var(--red);background:#fff3c4;box-shadow:0 0 0 3px #ffd20088}
+.vc:has(input:checked)::after{content:"✓";position:absolute;top:6px;right:8px;background:var(--red);color:#fff;border-radius:50%;width:28px;height:28px;line-height:28px}
+.candlist{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.candlist>div{border:1.5px solid var(--line);border-radius:12px;padding:8px;width:150px;text-align:center;background:#fff;position:relative}
+.candlist img,.candlist .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff3c4;font:700 34px Kanit;color:var(--red)}
+.candlist button{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border:0;border-radius:6px;padding:2px 8px;cursor:pointer}
+.hlist{list-style:none;padding:0;margin:10px 0 0}
+.hlist li{display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.hlist li b{min-width:200px}.hlist .i{font-weight:700;width:1.5em}.hlist .ok .i{color:#1f7a3a}.hlist .bad .i{color:#d0213f}.hlist .warn .i{color:#b8860b}
+/* นับถอยหลัง */
+#cd{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;overflow:hidden;background:var(--pat-gold) repeat,radial-gradient(ellipse at 50% 45%,#d2163a,#4a0412 75%);background-size:96px,auto;font-family:Kanit;cursor:pointer}
+#cd .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#ffd2000d 0 8deg,transparent 8deg 16deg);animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.cdcrest{height:18vh;position:relative;filter:drop-shadow(0 1vh 2vh #0007)}
+.cdsub{font-size:5vh;color:var(--yel);margin:1vh 0 0;position:relative}
+.cdclock{font-size:min(26vh,20vw);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em;position:relative;text-shadow:0 1vh 0 #0004}
+.cdlab{display:flex;gap:min(9vh,7vw);font-size:3vh;color:#ffe9a6;position:relative}
+.cdbig{font-size:min(70vh,60vw);font-weight:700;line-height:1;color:#fff6cf;text-shadow:0 0 6vh #ffd200,0 1.4vh 0 #0005;position:relative}
+.cdbig.beat{animation:beat .9s ease-out}
+@keyframes beat{0%{transform:scale(1.6);opacity:.2}30%{opacity:1}100%{transform:scale(1)}}
+.cdhny{font-size:min(16vh,11vw);color:var(--yel);position:relative;text-shadow:0 1vh 0 #0005,0 0 6vh #ffb300;animation:hny 1.4s ease-in-out infinite alternate}
+@keyframes hny{from{transform:scale(1)}to{transform:scale(1.06)}}
+.cdhint{position:absolute;bottom:3vh;font-size:2.2vh;opacity:.7}
+#cd.go .cdcrest,#cd.go .cdsub,#cd.go .cdclock,#cd.go .cdlab{display:none}
 </style>
 </head>
 <body>
@@ -233,11 +303,19 @@ body.fs #draw .crest{margin-top:0}
   <a href="#register" data-v="register">ลงทะเบียน</a>
   <a href="#cover" data-v="cover">ขึ้นจอ</a>
   <a href="#draw" data-v="draw">สุ่ม</a>
-  <a href="#photo" data-v="photo">ส่งรูป</a>
   <a href="#wall" data-v="wall">จอรูป</a>
   <a href="#admin" data-v="admin">ผู้ดูแล</a>
+  <button type="button" id="moreBtn" aria-expanded="false" aria-controls="morenav">เพิ่มเติม ▴</button>
   <button type="button" id="fsBtn" title="กด F ได้เช่นกัน">⛶ เต็มจอ</button>
 </nav>
+<div id="morenav" class="hidden">
+  <a href="#photo" data-v="photo">📷 ส่งรูปขึ้นจอ</a>
+  <a href="#claim" data-v="claim">🎁 สแกนรับรางวัล</a>
+  <a href="#winners" data-v="winners">🏆 จอผู้ได้รางวัล</a>
+  <a href="#vote" data-v="vote">⭐ โหวตชุดสวย</a>
+  <a href="#votes" data-v="votes">📊 จอผลโหวต</a>
+  <a href="#countdown" data-v="countdown">⏳ นับถอยหลัง</a>
+</div>
 <div id="mockbar" class="mock hidden">โหมดทดลอง: ยังไม่ได้ต่อ Google Sheet ข้อมูลเก็บในเครื่องนี้เท่านั้น (รหัสผู้ดูแลทดลอง 1234)</div>
 
 <!-- ===== ลงทะเบียน ===== -->
@@ -359,6 +437,68 @@ body.fs #draw .crest{margin-top:0}
   </div>
 </section>
 
+<!-- ===== สแกนรับรางวัล ===== -->
+<section id="v-claim" class="hidden">
+  <header class="top"><img class="crest" src="crest.png" alt=""><small>จุดแจกของรางวัล</small><h1>สแกนบัตรรับรางวัล</h1></header>
+  <main>
+    <div class="card">
+      <div class="scanbox"><video id="cVid" playsinline muted></video><div class="scanframe"></div><p id="cCamMsg" class="mut">กด "เปิดกล้อง" แล้วส่องที่ QR บนบัตร</p></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="cCam" type="button">เปิดกล้อง</button>
+        <form id="cNumF" class="row" style="flex:1"><input id="cNum" type="text" inputmode="numeric" maxlength="4" placeholder="หรือพิมพ์เลข 4 หลัก" style="flex:1;min-width:140px"><button class="btn ghost">ค้นหา</button></form></div>
+    </div>
+    <div id="cRes" class="card hidden" style="margin-top:16px"></div>
+    <p id="cerr" class="err"></p>
+  </main>
+</section>
+
+<!-- ===== จอผู้ได้รางวัล ===== -->
+<section id="v-winners" class="hidden">
+  <div id="wins">
+    <div class="wh"><img src="crest.png" alt=""><div><small>สวัสดีปีใหม่ 2570 · โรงเรียนนางรอง</small><h1>ผู้ได้รับรางวัล</h1></div><div class="wn"><b id="wnCount">0</b><span>รางวัล</span></div></div>
+    <div class="wlist" id="wlistWrap"><div id="wlist"></div></div>
+  </div>
+</section>
+
+<!-- ===== โหวต (ผู้ร่วมงาน) ===== -->
+<section id="v-vote" class="hidden">
+  <header class="top"><img class="crest" src="crest.png" alt=""><small>โรงเรียนนางรอง</small><h1 id="vTitle">โหวตชุดสวยประจำงาน</h1></header>
+  <main>
+    <div id="vClosed" class="card closed hidden"><h2>ยังไม่เปิดโหวต</h2><p class="mut">รอประกาศจากพิธีกร</p></div>
+    <form id="vf" class="card hidden" novalidate>
+      <h3>เลือก 1 คน</h3><p class="mut">แตะรูปเพื่อเลือก เปลี่ยนใจได้จนกว่าจะปิดโหวต</p>
+      <div id="vCands" class="vcands"></div>
+      <label for="vEmail">อีเมลที่ใช้ลงทะเบียน <span class="mut">(1 อีเมล 1 เสียง)</span></label>
+      <input id="vEmail" type="email" inputmode="email" autocomplete="email">
+      <div id="verr" class="err" role="alert"></div>
+      <div id="vok" class="notice hidden"></div>
+      <button id="vBtn" class="btn full">ส่งโหวต</button>
+    </form>
+  </main>
+</section>
+
+<!-- ===== จอผลโหวต ===== -->
+<section id="v-votes" class="hidden">
+  <div id="votes">
+    <div class="wh"><img src="crest.png" alt=""><div><small>ผลโหวตสด</small><h1 id="vsTitle">โหวตชุดสวยประจำงาน</h1></div><div class="wn"><b id="vsTotal">0</b><span>เสียง</span></div></div>
+    <div id="vsBars" class="vsbars"></div>
+    <div class="vsqr"><canvas id="vsQR" width="300" height="300"></canvas><div><b>สแกนโหวต</b><span id="vsSt">เปิดโหวตอยู่</span></div></div>
+  </div>
+</section>
+
+<!-- ===== นับถอยหลัง ===== -->
+<section id="v-countdown" class="hidden">
+  <div id="cd">
+    <div class="rays"></div>
+    <img src="crest.png" alt="" class="cdcrest">
+    <p class="cdsub" id="cdSub">นับถอยหลังสู่ปีใหม่ 2570</p>
+    <div class="cdclock" id="cdClock">--:--:--</div>
+    <div class="cdlab" id="cdLab"><span>ชั่วโมง</span><span>นาที</span><span>วินาที</span></div>
+    <div class="cdbig hidden" id="cdBig"></div>
+    <h1 class="cdhny hidden" id="cdHny">สวัสดีปีใหม่ 2570</h1>
+    <p class="cdhint" id="cdHint">แตะจอ 1 ครั้งเพื่อเปิดเสียง</p>
+  </div>
+</section>
+
 <!-- ===== หน้าปกจอใหญ่ ===== -->
 <section id="v-cover" class="hidden">
   <div id="cover">
@@ -383,7 +523,11 @@ body.fs #draw .crest{margin-top:0}
   <header class="top"><img class="crest" src="crest.png" alt=""><small>สำหรับผู้จัดงาน</small><h1>ผู้ดูแลระบบ</h1></header>
   <main class="wide">
     <nav class="tabs"><a class="btn ghost" href="#cover">หน้าปกขึ้นจอใหญ่</a><a class="btn ghost" href="#draw">ไปหน้าสุ่ม (เปิดบนโปรเจกเตอร์)</a><a class="btn ghost" href="./">หน้าลงทะเบียน</a><button class="btn ghost" id="arefresh">โหลดข้อมูลใหม่</button></nav>
-    <div class="grid">
+    <div class="card" style="margin-top:16px" id="hCard">
+      <div class="row" style="justify-content:space-between"><h3>ตรวจความพร้อมก่อนงาน</h3><button class="btn" id="hBtn">ตรวจความพร้อม</button></div>
+      <ul id="hList" class="hlist"><li class="mut">กดปุ่มเพื่อตรวจทุกอย่างในครั้งเดียว</li></ul>
+    </div>
+    <div class="grid" style="margin-top:16px">
       <div class="card"><div class="mut">ลงทะเบียนแล้ว</div><div class="stat" id="sCount">0</div><div class="mut" id="sOn"></div></div>
       <div class="card"><div class="mut">ได้รางวัลแล้ว</div><div class="stat" id="sWin">0</div><div class="mut" id="sPrize"></div></div>
       <div class="card">
@@ -437,6 +581,25 @@ body.fs #draw .crest{margin-top:0}
       <div class="scroll"><table><thead><tr><th>เวลา</th><th>ผู้ส่ง</th><th>ข้อความ</th><th>เวลาขึ้นจอ</th><th>ยอด</th><th>สถานะ</th></tr></thead><tbody id="wtb2"></tbody></table></div>
       <p id="werr" class="err"></p>
     </div>
+    <div class="card" style="margin-top:16px" id="voteCard">
+      <h3>โหวตชุดสวย</h3>
+      <div class="row"><span id="votePill" class="pill off">ปิดโหวต</span><button class="btn" id="voteBtn">เปิดโหวต</button><a class="btn ghost" href="#votes">เปิดจอผลโหวต</a><a class="btn ghost" href="#vote">หน้าโหวต</a></div>
+      <label for="voteTitle">หัวข้อโหวต</label><div class="row"><input id="voteTitle" type="text" maxlength="80" style="flex:1"><button class="btn ghost" id="voteTitleSave">บันทึกหัวข้อ</button></div>
+      <h4>เพิ่มผู้เข้าประกวด</h4>
+      <div class="row"><input id="candName" type="text" maxlength="80" placeholder="ชื่อผู้เข้าประกวด" style="flex:1;min-width:180px"><label class="btn ghost" style="margin:0">เลือกรูป (ไม่บังคับ)<input id="candImg" type="file" accept="image/*" class="hidden"></label><button class="btn" id="candAdd">เพิ่ม</button></div>
+      <p id="candMsg" class="mut"></p>
+      <div id="candList" class="candlist"></div>
+      <p class="mut">ผู้ร่วมงานโหวตด้วยอีเมลที่ลงทะเบียน 1 อีเมล 1 เสียง เปลี่ยนใจได้จนปิดโหวต</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>นับถอยหลัง และสรุปผลหลังงาน</h3>
+      <label for="cdAt">เวลานับถอยหลังถึง</label>
+      <div class="row"><input id="cdAt" type="datetime-local" style="flex:1;max-width:280px"><button class="btn ghost" id="cdSave">บันทึกเวลา</button><a class="btn ghost" href="#countdown">เปิดจอนับถอยหลัง</a></div>
+      <p class="mut" id="cdMsg">ค่าเริ่มต้น: เที่ยงคืน 1 มกราคม 2570</p>
+      <h4>ไฟล์สรุปผล</h4>
+      <p class="mut">Excel 1 ไฟล์ มีแท็บสรุป ผู้ได้รางวัล (พร้อมสถานะรับของ) ผู้ลงทะเบียน รูปขึ้นจอ (พร้อมยอดเงิน) และผลโหวต</p>
+      <button class="btn" id="expBtn">ดาวน์โหลดสรุปผล (.xlsx)</button> <span id="expMsg" class="mut"></span>
+    </div>
     <div class="card" style="margin-top:16px;border-color:#d0213f">
       <h3>ล้างข้อมูล</h3>
       <p class="mut">ลบแล้วกู้คืนไม่ได้ ใช้ตอนล้างข้อมูลทดสอบก่อนวันงาน พิมพ์คำว่า <strong>ยืนยัน</strong> ในช่องก่อน แล้วจึงกดปุ่ม</p>
@@ -446,6 +609,7 @@ body.fs #draw .crest{margin-top:0}
         <button class="btn" data-clear="prizes" disabled>ล้างรางวัล</button>
         <button class="btn ghost" data-clear="winners" disabled>ล้างผลการสุ่มอย่างเดียว</button>
         <button class="btn ghost" data-clear="wall" disabled>ล้างรายการรูปขึ้นจอ</button>
+        <button class="btn ghost" data-clear="votes" disabled>ล้างผลโหวต</button>
       </div>
       <p id="cmsg" class="mut"></p>
     </div>
@@ -479,7 +643,7 @@ try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {}
 // ---------- API ----------
 async function api(action, data = {}) {
   const body = Object.assign({ action }, data);
-  if (['state','draw','drawMany','drawPrize','wallAdmin','wallSlip','wallReview','wallShow','wallDone','setWallOpen','bgAdd','bgDel','setBgSecs','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
+  if (['state','draw','drawMany','drawPrize','claim','health','voteAdmin','setVote','candAdd','candDel','setCountdown','wallAdmin','wallSlip','wallReview','wallShow','wallDone','setWallOpen','bgAdd','bgDel','setBgSecs','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
   if (MOCK) return mockApi(body);
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   const j = await r.json();
@@ -496,10 +660,53 @@ function mockApi(p) {
   const state = () => ({ ok: true, attendees: db.att, prizes: db.prizes, winners: db.wins, venue: db.venue, regOpen: !!db.regOpen });
   const pub = a => ({ id: a.id, number: a.number, name: a.name, group: a.group, created: a.created });
   switch (p.action) {
-    case 'config': return { ok: true, venue: db.venue, regOpen: !!db.regOpen, count: db.att.length };
+    case 'config': return { ok: true, venue: db.venue, regOpen: !!db.regOpen, count: db.att.length, countdownAt: db.cdAt || '' };
+    case 'setCountdown': admin(); { const t = new Date(p.at); if (isNaN(t)) throw new Error('เวลาไม่ถูกต้อง'); db.cdAt = t.toISOString(); save(); return { ok: true, countdownAt: db.cdAt }; }
+    case 'claim': {
+      admin(); const num = String(p.number || '').replace(/\D/g, '');
+      const a = p.id ? db.att.find(x => x.id === p.id) : db.att.find(x => num && x.number === num.padStart(4, '0'));
+      if (!a) return { ok: true, found: false };
+      const wins = db.wins.filter(w => w.id === a.id && !w.skipped).map(w => {
+        const o = { prize: w.prize, pending: !!w.pending, claimed: w.claimed || 0, now: false };
+        if (p.confirm && !o.pending && o.prize && !o.claimed) { w.claimed = o.claimed = Date.now(); o.now = true; }
+        return o;
+      }); save();
+      return { ok: true, found: true, attendee: pub(a), wins };
+    }
+    case 'health': admin(); {
+      const q = db.prizes.reduce((s, x) => s + x.qty, 0), test = db.att.filter(a => /@example\.com$/i.test(a.email)).length, w = db.wall || { bgs: [] };
+      return { ok: true, time: Date.now(), checks: [
+        { name: 'เชื่อม Google Sheet', ok: true, msg: 'ผู้ลงทะเบียน ' + db.att.length + ' คน (โหมดทดลอง)' },
+        { name: 'จุดจัดงาน', ok: !!db.venue.set, msg: db.venue.set ? 'รัศมี ' + db.venue.radius + ' ม.' : 'ยังไม่ได้ตั้ง' },
+        { name: 'รางวัล', ok: q > 0, msg: q ? db.prizes.length + ' รายการ ' + q + ' ชิ้น' : 'ยังไม่มีรางวัล' },
+        { name: 'เปิดรับลงทะเบียน', ok: !!db.regOpen, warn: !db.regOpen, msg: db.regOpen ? 'เปิดอยู่' : 'ปิดอยู่ (เปิดเมื่อพร้อม)' },
+        { name: 'ข้อมูลทดสอบ', ok: !test, warn: !!test, msg: test ? 'ยังมีรายชื่อทดสอบ ' + test + ' คน (ล้างก่อนงาน)' : 'ไม่มี' },
+        { name: 'ผลการสุ่มค้าง', ok: !db.wins.length, warn: !!db.wins.length, msg: db.wins.length ? 'มีผลการสุ่มแล้ว ' + db.wins.length + ' รายการ' : 'ยังไม่มี' },
+        { name: 'Google Drive (รูปขึ้นจอ)', ok: true, msg: 'โหมดทดลองเก็บในเครื่อง' },
+        { name: 'พื้นหลังจอรูป', ok: w.bgs.length > 0, warn: !w.bgs.length, msg: w.bgs.length ? w.bgs.length + ' รูป' : 'ยังไม่มี' },
+        { name: 'เวลานับถอยหลัง', ok: !!db.cdAt, warn: !db.cdAt, msg: db.cdAt ? new Date(db.cdAt).toLocaleString('th-TH') : 'ใช้ค่าเริ่มต้น เที่ยงคืน 1 ม.ค. 2570' },
+      ] };
+    }
+    case 'voteInfo': case 'vote': case 'voteAdmin': case 'setVote': case 'candAdd': case 'candDel': {
+      const v = db.vote = db.vote || { open: false, title: 'โหวตชุดสวยประจำงาน', cands: [], votes: {} };
+      const vs = () => { const n = {}; Object.values(v.votes).forEach(c => { n[c] = (n[c] || 0) + 1; }); const cands = v.cands.map(c => Object.assign({}, c, { votes: n[c.id] || 0 })); return { ok: true, open: v.open, title: v.title, cands, total: cands.reduce((s, c) => s + c.votes, 0) }; };
+      const put = () => { try { localStorage.setItem('ny-mock', JSON.stringify(db)); } catch (e) { throw new Error('พื้นที่เก็บในโหมดทดลองเต็ม กด "ล้างข้อมูลทดลอง"'); } };
+      if (p.action === 'voteInfo') return { ok: true, open: v.open, title: v.title, cands: v.cands };
+      if (p.action === 'vote') {
+        if (!v.open) throw new Error('ขณะนี้ปิดโหวต');
+        const email = String(p.email || '').trim().toLowerCase(); if (!db.att.some(a => a.email === email)) throw new Error('ไม่พบอีเมลนี้ในรายชื่อผู้ลงทะเบียน ใช้อีเมลเดียวกับที่ลงทะเบียน');
+        const c = v.cands.find(x => x.id === p.cand); if (!c) throw new Error('เลือกผู้เข้าประกวดก่อน');
+        const changed = !!v.votes[email]; v.votes[email] = c.id; put(); return { ok: true, changed, cand: c.name };
+      }
+      admin();
+      if (p.action === 'setVote') { if (p.open !== undefined) v.open = !!p.open; if (p.title) v.title = String(p.title).slice(0, 80); }
+      if (p.action === 'candAdd') { if (!String(p.name || '').trim()) throw new Error('กรุณากรอกชื่อผู้เข้าประกวด'); v.cands.push({ id: Math.random().toString(36).slice(2, 10), name: String(p.name).trim(), photo: p.image || '' }); }
+      if (p.action === 'candDel') v.cands = v.cands.filter(c => c.id !== p.id);
+      put(); return vs();
+    }
     case 'setRegOpen': admin(); if (p.open && !db.venue.set) throw new Error('ตั้งจุดจัดงานก่อนเปิดรับลงทะเบียน'); db.regOpen = !!p.open; save(); return state();
     case 'clearData': admin(); if (p.confirm !== 'ยืนยัน') throw new Error('ต้องพิมพ์คำว่า ยืนยัน ก่อน');
-      if (p.what === 'attendees') { db.att = []; db.wins = []; } else if (p.what === 'prizes') db.prizes = []; else if (p.what === 'winners') db.wins = []; else if (p.what === 'wall') db.wall = { open: false, items: [], bgs: [], bgSecs: 8 }; save(); return state();
+      if (p.what === 'attendees') { db.att = []; db.wins = []; } else if (p.what === 'prizes') db.prizes = []; else if (p.what === 'winners') db.wins = []; else if (p.what === 'votes') { if (db.vote) db.vote.votes = {}; } else if (p.what === 'wall') db.wall = { open: false, items: [], bgs: [], bgSecs: 8 }; save(); return state();
     case 'wallInfo': return { ok: true, open: !!(db.wall && db.wall.open), plans: { 60: 5, 90: 10 } };
     case 'wallSubmit': case 'wallStatus': case 'wallAdmin': case 'wallSlip': case 'wallReview': case 'wallShow': case 'wallDone': case 'setWallOpen': case 'bgAdd': case 'bgDel': case 'setBgSecs': {
       const w = db.wall = db.wall || { open: false, items: [], bgs: [], bgSecs: 8 };
@@ -574,11 +781,14 @@ function hav(a1, o1, a2, o2) { const R = 6371000, r = x => x * Math.PI / 180, dA
 // ---------- routing ----------
 function show(v) { for (const s of document.querySelectorAll('section')) s.classList.toggle('hidden', s.id !== 'v-' + v);
   const nv = v === 'ticket' || v === 'login' ? (location.hash.slice(1) || 'register') : v;
-  for (const a of document.querySelectorAll('#topnav a')) a.classList.toggle('on', a.dataset.v === nv); document.body.classList.toggle('drawing', v === 'draw'); document.body.classList.toggle('covering', v === 'cover'); document.body.classList.toggle('walling', v === 'wall'); if (v !== 'cover') clearInterval(coverTimer); if (v !== 'wall' && wallT) stopWall(); if (v !== 'admin') clearInterval(wallAdmT); if (v !== 'photo') clearInterval(phTimer); }
+  for (const a of document.querySelectorAll('#topnav a,#morenav a')) a.classList.toggle('on', a.dataset.v === nv); $('moreBtn').classList.toggle('on', MORE_V.includes(v)); document.body.classList.toggle('drawing', v === 'draw'); document.body.classList.toggle('covering', v === 'cover'); document.body.classList.toggle('walling', ['wall', 'winners', 'votes', 'countdown'].includes(v)); if (v !== 'claim' && camStream) stopCam(); if (v !== 'winners') clearInterval(winT); if (v !== 'votes') clearInterval(vsT); if (v !== 'countdown') { clearInterval(cdT); clearInterval(cdFw); } if (v !== 'cover') clearInterval(coverTimer); if (v !== 'wall' && wallT) stopWall(); if (v !== 'admin') clearInterval(wallAdmT); if (v !== 'photo') clearInterval(phTimer); }
 function route() {
   const q = new URLSearchParams(location.search), h = location.hash.slice(1);
   if (h === 'cover') return openCover();
   if (h === 'photo') return openPhoto();
+  if (h === 'vote') return openVote();
+  if (h === 'countdown') return openCountdown();
+  if (['claim', 'winners', 'votes'].includes(h)) { if (!PIN) return show('login'); return ({ claim: openClaim, winners: openWinners, votes: openVotes })[h](); }
   if (h === 'wall') { if (!PIN) return show('login'); return openWall(); }
   if (h === 'draw' || h === 'admin') { if (!PIN) return show('login'); return h === 'draw' ? openDraw() : openAdmin(); }
   if (h !== 'register' && q.get('t')) return openTicket(q.get('t'));
@@ -608,6 +818,7 @@ $('f').addEventListener('submit', async e => {
     const pos = await getPos();
     b.textContent = 'กำลังออกบัตร...';
     const r = await api('register', { name, email, group, lat: pos?.lat ?? null, lng: pos?.lng ?? null, accuracy: pos?.accuracy ?? null });
+    try { localStorage.setItem('ny-email', email); } catch (x) {}
     history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(r.ticket.id));
     await renderTicket(r.ticket, r.existing ? 'อีเมลนี้ลงทะเบียนไว้แล้ว นี่คือบัตรเดิมของคุณ' : 'ลงทะเบียนสำเร็จ');
   } catch (err) { $('ferr').textContent = err.message; }
@@ -1263,7 +1474,7 @@ addEventListener('keydown', e => {
 async function openAdmin() {
   show('admin'); $('aerr').textContent = '';
   try { S = await api('state'); paintAdmin(); } catch (e) { $('aerr').textContent = e.message; }
-  loadWallAdmin(); clearInterval(wallAdmT); wallAdmT = setInterval(loadWallAdmin, 15000);
+  loadWallAdmin(); loadVoteAdmin(); loadCdAdmin(); clearInterval(wallAdmT); wallAdmT = setInterval(loadWallAdmin, 15000);
 }
 function paintAdmin() {
   const on = S.attendees.filter(a => a.onSite === 'ใช่').length;
@@ -1615,6 +1826,246 @@ $('bgl').addEventListener('click', async e => {
   try { W = await api('bgDel', { fileId: b.dataset.del }); paintWallAdmin(); } catch (err) { $('werr').textContent = err.message; }
 });
 $('bgSecs').addEventListener('change', async () => { try { W = await api('setBgSecs', { secs: $('bgSecs').value }); paintWallAdmin(); } catch (e) { $('werr').textContent = e.message; } });
+
+// ---------- เมนูเพิ่มเติม ----------
+const MORE_V = ['photo', 'claim', 'winners', 'vote', 'votes', 'countdown'];
+$('moreBtn').addEventListener('click', () => { const open = $('morenav').classList.toggle('hidden') === false; $('moreBtn').setAttribute('aria-expanded', open); });
+document.addEventListener('click', e => { if (e.target.closest('#morenav a') || !e.target.closest('#morenav,#moreBtn')) { $('morenav').classList.add('hidden'); $('moreBtn').setAttribute('aria-expanded', 'false'); } });
+let xlsxP = null;
+const loadXLSX = () => window.XLSX ? Promise.resolve() : xlsxP || (xlsxP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => { xlsxP = null; no(new Error('โหลดตัวสร้างไฟล์ Excel ไม่ได้ ตรวจอินเทอร์เน็ต')); }; document.head.appendChild(s); }));
+const initials = n => esc(String(n || '?').trim().slice(0, 1));
+const fmtDT = t => t ? new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+// ---------- สแกนรับรางวัล ----------
+let camStream = null, camRaf = 0, camLast = { d: '', t: 0 }, claimQ = null;
+function openClaim() { show('claim'); $('cerr').textContent = ''; }
+async function startCam() {
+  if (camStream) return stopCam();
+  $('cerr').textContent = '';
+  try {
+    await loadJsQR();
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
+    const v = $('cVid'); v.srcObject = camStream; await v.play();
+    $('cVid').parentElement.classList.add('live'); $('cCam').textContent = 'ปิดกล้อง';
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    const loop = () => {
+      if (!camStream) return;
+      if (v.readyState >= 2) {
+        const s = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * s; c.height = v.videoHeight * s;
+        g.drawImage(v, 0, 0, c.width, c.height);
+        const r = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+        if (r && r.data && !(r.data === camLast.d && Date.now() - camLast.t < 6000)) {
+          camLast = { d: r.data, t: Date.now() };
+          const q = parseTicket(r.data);
+          if (q) lookupClaim(q, false); else { $('cerr').textContent = 'QR นี้ไม่ใช่บัตรเข้างาน'; SND.lose(); }
+        }
+      }
+      camRaf = setTimeout(loop, 160);
+    };
+    loop();
+  } catch (e) { stopCam(); $('cerr').textContent = 'เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือพิมพ์เลขแทน (ต้องเปิดผ่าน https)'; }
+}
+function stopCam() {
+  clearTimeout(camRaf); if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null;
+  $('cVid').srcObject = null; $('cVid').parentElement.classList.remove('live'); $('cCam').textContent = 'เปิดกล้อง';
+}
+function parseTicket(d) {
+  try { const u = new URL(d); const t = u.searchParams.get('t'); if (t) return { id: t }; } catch (e) {}
+  if (/^\d{1,4}$/.test(d.trim())) return { number: d.trim() };
+  return null;
+}
+$('cCam').addEventListener('click', startCam);
+$('cNumF').addEventListener('submit', e => { e.preventDefault(); const n = $('cNum').value.replace(/\D/g, ''); if (n) lookupClaim({ number: n }, false); });
+async function lookupClaim(q, confirm) {
+  $('cerr').textContent = ''; claimQ = q;
+  try {
+    const r = await api('claim', Object.assign({ confirm: !!confirm }, q));
+    const box = $('cRes'); box.classList.remove('hidden');
+    if (!r.found) { box.innerHTML = '<div class="cres-big no">ไม่พบบัตรนี้ในระบบ</div>'; SND.lose(); return; }
+    const a = r.attendee, ws = r.wins;
+    const canClaim = ws.some(w => w.prize && !w.pending && !w.claimed);
+    const rows = ws.map(w => {
+      const st = w.pending ? '<span class="badge go">รอสุ่มรางวัล</span>' : w.now ? '<span class="badge ok">รับของแล้ว ✓</span>' : w.claimed ? `<span class="badge">รับไปแล้ว ${esc(fmtDT(w.claimed))}</span>` : '<span class="badge gr">ยังไม่รับ</span>';
+      return `<div class="cres-w ${w.now ? 'ok' : w.claimed ? 'dup' : ''}"><b>${esc(w.prize || '(ยังไม่มีรางวัล)')}</b>${st}</div>`;
+    }).join('');
+    let big = '';
+    if (!ws.length) big = '<div class="cres-big no">เลขนี้ไม่ได้รับรางวัล</div>';
+    else if (ws.some(w => w.now)) big = '<div class="cres-big ok">บันทึกการรับของแล้ว มอบของได้เลย</div>';
+    else if (!canClaim && ws.every(w => w.claimed || w.pending)) big = ws.some(w => w.claimed) ? '<div class="cres-big dup">รับของไปแล้ว ห้ามมอบซ้ำ</div>' : '';
+    box.innerHTML = `<div class="cres-num">${esc(a.number)}</div><div class="cres-name">${esc(a.name)}</div><p class="mut" style="text-align:center;margin:0">${esc(a.group || '')}</p>${rows}${big}
+      ${canClaim ? '<button class="btn gold full" id="cConfirm">ยืนยันมอบของรางวัล</button>' : ''}`;
+    if (canClaim) $('cConfirm').addEventListener('click', () => lookupClaim(claimQ, true));
+    if (ws.some(w => w.now)) { SND.fanfare(); FX.confetti(80); } else if (canClaim) SND.pop(); else SND.lose();
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) { $('cerr').textContent = e.message; }
+}
+
+// ---------- จอผู้ได้รางวัล ----------
+let winT = null, winKey = '';
+function openWinners() { show('winners'); winKey = ''; paintWinners(); clearInterval(winT); winT = setInterval(paintWinners, 10000); }
+async function paintWinners() {
+  let st; try { st = await api('state'); } catch (e) { return; }
+  const list = st.winners.filter(w => !w.skipped && w.prize).reverse();
+  const key = list.map(w => w.id + w.prize).join('|'); if (key === winKey) return;
+  const old = new Set(winKey.split('|')); const first = !winKey; winKey = key;
+  $('wnCount').textContent = list.length;
+  const att = new Map(st.attendees.map(a => [a.id, a]));
+  const row = w => `<div class="wr ${!first && !old.has(w.id + w.prize) ? 'new' : ''}"><b>${esc(w.number)}</b><div class="nm">${esc(w.name)}<small>${esc((att.get(w.id) || {}).group || '')}</small></div><div class="pz">${esc(w.prize)}</div></div>`;
+  const el = $('wlist'), html = list.map(row).join('');
+  el.classList.remove('roll'); el.style.animationDuration = '';
+  el.innerHTML = html || '<div class="wempty">ยังไม่มีผู้ได้รับรางวัล</div>';
+  if (list.length && el.scrollHeight > $('wlistWrap').clientHeight) { el.innerHTML = html + html; el.classList.add('roll'); el.style.animationDuration = Math.max(20, list.length * 2.6) + 's'; }
+}
+
+// ---------- โหวต ----------
+async function openVote() {
+  show('vote'); $('verr').textContent = ''; $('vok').classList.add('hidden');
+  try { if (!$('vEmail').value) $('vEmail').value = localStorage.getItem('ny-email') || ''; } catch (e) {}
+  try {
+    const r = await api('voteInfo'); $('vTitle').textContent = r.title;
+    $('vClosed').classList.toggle('hidden', !!r.open); $('vf').classList.toggle('hidden', !r.open);
+    let mine = ''; try { mine = localStorage.getItem('ny-vote') || ''; } catch (e) {}
+    $('vCands').innerHTML = r.cands.map(c => `<label class="vc"><input type="radio" name="vCand" value="${esc(c.id)}" ${c.id === mine ? 'checked' : ''}>${c.photo ? `<img src="${esc(imgUrl(c.photo))}" alt="">` : `<span class="ph">${initials(c.name)}</span>`}<div>${esc(c.name)}</div></label>`).join('') || '<p class="mut">ยังไม่มีผู้เข้าประกวด</p>';
+  } catch (e) { $('verr').textContent = e.message; }
+}
+$('vf').addEventListener('submit', async e => {
+  e.preventDefault(); $('verr').textContent = ''; $('vok').classList.add('hidden');
+  const cand = (document.querySelector('input[name=vCand]:checked') || {}).value, email = $('vEmail').value.trim();
+  if (!cand) return $('verr').textContent = 'แตะเลือกผู้เข้าประกวด 1 คน';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('verr').textContent = 'กรอกอีเมลที่ใช้ลงทะเบียน';
+  $('vBtn').disabled = true;
+  try {
+    const r = await api('vote', { email, cand });
+    try { localStorage.setItem('ny-email', email); localStorage.setItem('ny-vote', cand); } catch (x) {}
+    $('vok').textContent = (r.changed ? 'เปลี่ยนโหวตเป็น ' : 'โหวตให้ ') + r.cand + ' แล้ว ขอบคุณครับ'; $('vok').classList.remove('hidden'); SND.pop();
+  } catch (err) { $('verr').textContent = err.message; }
+  $('vBtn').disabled = false;
+});
+
+// ---------- จอผลโหวต ----------
+let vsT = null, vsKey = '';
+function openVotes() { show('votes'); vsKey = ''; drawQR($('vsQR'), location.origin + location.pathname + '#vote'); paintVotes(); clearInterval(vsT); vsT = setInterval(paintVotes, 4000); }
+async function paintVotes() {
+  let st; try { st = await api('voteAdmin'); } catch (e) { return; }
+  $('vsTitle').textContent = st.title; $('vsTotal').textContent = st.total;
+  $('vsSt').textContent = st.open ? 'เปิดโหวตอยู่' : 'ปิดโหวตแล้ว';
+  const key = st.cands.map(c => c.id).join('|');
+  if (key !== vsKey) {
+    vsKey = key;
+    $('vsBars').innerHTML = st.cands.map(c => `<div class="vb" data-id="${esc(c.id)}">${c.photo ? `<img src="${esc(imgUrl(c.photo))}" alt="">` : `<span class="ph">${initials(c.name)}</span>`}<div class="tr"><div class="fill" style="width:0"></div><span class="lb">${esc(c.name)}</span><span class="ct">0</span></div></div>`).join('') || '<div class="wempty">ยังไม่มีผู้เข้าประกวด</div>';
+  }
+  const max = Math.max(1, ...st.cands.map(c => c.votes)), top = Math.max(...st.cands.map(c => c.votes), 0);
+  const sorted = st.cands.slice().sort((a, b) => b.votes - a.votes);
+  for (const c of st.cands) {
+    const el = $('vsBars').querySelector(`[data-id="${CSS.escape(c.id)}"]`); if (!el) continue;
+    el.style.order = sorted.indexOf(c); el.classList.toggle('lead', c.votes > 0 && c.votes === top);
+    el.querySelector('.fill').style.width = (c.votes / max * 100) + '%';
+    const ct = el.querySelector('.ct'); if (ct.textContent !== String(c.votes)) { ct.textContent = c.votes; }
+  }
+}
+
+// ---------- นับถอยหลัง ----------
+let cdT = null, cdAt = 0, cdLast = -1, cdDone = false, cdFw = null;
+const CD_DEFAULT = '2027-01-01T00:00:00+07:00'; // เที่ยงคืนเข้าปี พ.ศ. 2570
+async function openCountdown() {
+  show('countdown'); cdDone = false; cdLast = -1; clearInterval(cdFw);
+  $('cd').classList.remove('go'); $('cdBig').classList.add('hidden'); $('cdHny').classList.add('hidden');
+  let at = ''; try { at = (await api('config')).countdownAt; } catch (e) {}
+  cdAt = Date.parse(at || CD_DEFAULT);
+  clearInterval(cdT); cdT = setInterval(cdTick, 100); cdTick();
+}
+function cdTick() {
+  const left = cdAt - Date.now();
+  if (left <= 0) { if (!cdDone) cdFinale(); return; }
+  if (left <= 10000) {
+    const n = Math.ceil(left / 1000);
+    if (n !== cdLast) {
+      cdLast = n; $('cd').classList.add('go'); const b = $('cdBig'); b.classList.remove('hidden'); b.textContent = n; bump(b, 'beat');
+      SND.thunk(); if (n <= 3) SND.boom();
+    }
+    return;
+  }
+  $('cd').classList.remove('go'); $('cdBig').classList.add('hidden');
+  const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60, p = x => String(x).padStart(2, '0');
+  $('cdClock').textContent = (d ? d + ':' : '') + p(h) + ':' + p(m) + ':' + p(ss);
+  $('cdLab').innerHTML = (d ? '<span>วัน</span>' : '') + '<span>ชั่วโมง</span><span>นาที</span><span>วินาที</span>';
+  if (left <= 60000 && ss !== cdLast) { cdLast = ss; SND.tick(); }
+}
+function cdFinale() {
+  cdDone = true; $('cd').classList.add('go'); $('cdBig').classList.add('hidden'); $('cdHny').classList.remove('hidden');
+  celebrate(2); let k = 0; clearInterval(cdFw);
+  cdFw = setInterval(() => { FX.fireworks(4); if (k % 3 === 0) FX.confetti(120); if (++k > 14) clearInterval(cdFw); }, 2200);
+}
+$('cd').addEventListener('click', () => { SND.unlock(); $('cdHint').classList.add('hidden'); });
+
+// ---------- ผู้ดูแล: ตรวจความพร้อม / โหวต / นับถอยหลัง / สรุปผล ----------
+$('hBtn').addEventListener('click', async () => {
+  $('hBtn').disabled = true; $('hList').innerHTML = '<li class="mut">กำลังตรวจ...</li>';
+  const li = c => `<li class="${c.ok ? 'ok' : c.warn ? 'warn' : 'bad'}"><span class="i">${c.ok ? '✓' : c.warn ? '!' : '✗'}</span><b>${esc(c.name)}</b><span>${esc(c.msg)}</span></li>`;
+  const local = [];
+  local.push({ name: 'โหมดการทำงาน', ok: !MOCK, warn: MOCK, msg: MOCK ? 'โหมดทดลอง (ยังไม่ได้ต่อ Google Sheet)' : 'ต่อระบบหลังบ้านจริง' });
+  local.push({ name: 'ไฟล์ประกอบหน้าเว็บ', ok: true, msg: 'ตราโรงเรียนและตัวสร้าง QR พร้อม' });
+  try { await loadJsQR(); } catch (e) { local.push({ name: 'ตัวอ่าน QR (jsQR.js)', ok: false, msg: 'ไม่พบไฟล์ jsQR.js ข้าง index.html' }); }
+  try { const r = await api('health'); $('hList').innerHTML = local.concat(r.checks).map(li).join('') + `<li class="mut">ตรวจเมื่อ ${esc(fmtDT(r.time))}</li>`; }
+  catch (e) { $('hList').innerHTML = local.map(li).join('') + li({ name: 'ระบบหลังบ้าน', ok: false, msg: e.message === 'unknown_action' ? 'Code.gs ยังเป็นเวอร์ชันเก่า วางโค้ดใหม่แล้ว Deploy เวอร์ชันใหม่' : e.message }); }
+  $('hBtn').disabled = false;
+});
+let V = null, candPhoto = '';
+async function loadVoteAdmin() { try { V = await api('voteAdmin'); paintVoteAdmin(); } catch (e) { $('candMsg').textContent = 'โหลดข้อมูลโหวตไม่ได้: ' + e.message; } }
+function paintVoteAdmin() {
+  if (!V) return;
+  $('votePill').textContent = V.open ? 'เปิดโหวตอยู่' : 'ปิดโหวต'; $('votePill').className = 'pill ' + (V.open ? 'on' : 'off');
+  $('voteBtn').textContent = V.open ? 'ปิดโหวต' : 'เปิดโหวต';
+  if (document.activeElement !== $('voteTitle')) $('voteTitle').value = V.title;
+  $('candList').innerHTML = V.cands.map(c => `<div>${c.photo ? `<img src="${esc(imgUrl(c.photo))}" alt="">` : `<span class="ph">${initials(c.name)}</span>`}<b>${esc(c.name)}</b><br><span class="mut">${c.votes} เสียง</span><button data-cdel="${esc(c.id)}">ลบ</button></div>`).join('') || '<p class="mut">ยังไม่มีผู้เข้าประกวด</p>';
+}
+$('voteBtn').addEventListener('click', async () => { try { V = await api('setVote', { open: !V.open }); paintVoteAdmin(); } catch (e) { $('candMsg').textContent = e.message; } });
+$('voteTitleSave').addEventListener('click', async () => { try { V = await api('setVote', { title: $('voteTitle').value.trim() }); paintVoteAdmin(); $('candMsg').textContent = 'บันทึกหัวข้อแล้ว'; } catch (e) { $('candMsg').textContent = e.message; } });
+$('candImg').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { candPhoto = imgData(await loadImg(f), MOCK ? 600 : 900, 0.82).url; $('candMsg').textContent = 'เลือกรูปแล้ว: ' + f.name; } catch (x) { $('candMsg').textContent = 'เปิดรูปไม่ได้'; } e.target.value = ''; });
+$('candAdd').addEventListener('click', async () => {
+  const name = $('candName').value.trim(); if (!name) return $('candMsg').textContent = 'กรอกชื่อผู้เข้าประกวด';
+  $('candAdd').disabled = true; $('candMsg').textContent = 'กำลังเพิ่ม...';
+  try { V = await api('candAdd', { name, image: candPhoto }); candPhoto = ''; $('candName').value = ''; $('candMsg').textContent = 'เพิ่มแล้ว'; paintVoteAdmin(); } catch (e) { $('candMsg').textContent = e.message; }
+  $('candAdd').disabled = false;
+});
+$('candList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-cdel]'); if (!b) return;
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'ยืนยัน'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'ลบ'; }, 3000); return; }
+  try { V = await api('candDel', { id: b.dataset.cdel }); paintVoteAdmin(); } catch (err) { $('candMsg').textContent = err.message; }
+});
+const toLocalInput = t => { const d = new Date(t); const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+async function loadCdAdmin() { try { const c = await api('config'); $('cdAt').value = toLocalInput(c.countdownAt || CD_DEFAULT); } catch (e) {} }
+$('cdSave').addEventListener('click', async () => {
+  if (!$('cdAt').value) return;
+  try { const r = await api('setCountdown', { at: new Date($('cdAt').value).toISOString() }); $('cdMsg').textContent = 'บันทึกแล้ว: นับถอยหลังถึง ' + new Date(r.countdownAt).toLocaleString('th-TH'); } catch (e) { $('cdMsg').textContent = e.message; }
+});
+$('expBtn').addEventListener('click', async () => {
+  $('expBtn').disabled = true; $('expMsg').textContent = 'กำลังสร้างไฟล์...';
+  try {
+    await loadXLSX();
+    const st = await api('state');
+    let wl = null, vt = null; try { wl = await api('wallAdmin'); } catch (e) {} try { vt = await api('voteAdmin'); } catch (e) {}
+    const att = new Map(st.attendees.map(a => [a.id, a]));
+    const wins = st.winners.filter(w => w.prize || w.pending);
+    const got = wins.filter(w => !w.skipped && w.prize), claimed = got.filter(w => w.claimed);
+    const paid = wl ? wl.items.filter(x => ['อนุมัติ', 'กำลังแสดง', 'แสดงแล้ว'].includes(x.status)) : [];
+    const ranks = vt ? vt.cands.slice().sort((a, b) => b.votes - a.votes) : [];
+    const sum = [['สรุปผล', EVENT_NAME + ' ' + SCHOOL], ['ออกไฟล์เมื่อ', new Date().toLocaleString('th-TH')], [],
+      ['ผู้ลงทะเบียน (คน)', st.attendees.length], ['ยืนยันตำแหน่งในงาน (คน)', st.attendees.filter(a => a.onSite === 'ใช่').length], [],
+      ['รางวัลทั้งหมด (ชิ้น)', st.prizes.reduce((s, p) => s + p.qty, 0)], ['ได้รางวัลแล้ว (ชิ้น)', got.length], ['รับของแล้ว (ชิ้น)', claimed.length], ['ยังไม่มารับ (ชิ้น)', got.length - claimed.length], ['ข้าม (ไม่อยู่ในงาน)', st.winners.filter(w => w.skipped).length], [],
+      ['รูปขึ้นจอที่อนุมัติ (รูป)', paid.length], ['ยอดเงินรูปขึ้นจอ (บาท) - ค่าตอบแทนผู้พัฒนาโปรแกรม', paid.reduce((s, x) => s + x.amount, 0)], [],
+      ['ผู้โหวตทั้งหมด (คน)', vt ? vt.total : ''], ['อันดับ 1 โหวต', ranks[0] ? ranks[0].name + ' (' + ranks[0].votes + ' เสียง)' : '']];
+    const wb = XLSX.utils.book_new(), add = (name, rows, w) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add('สรุป', sum, [46, 40]);
+    add('ผู้ได้รางวัล', [['เลข', 'ชื่อ-นามสกุล', 'หน่วยงาน', 'รางวัล', 'สถานะ', 'รับของเมื่อ']].concat(wins.map(w => [w.number, w.name, (att.get(w.id) || {}).group || '', w.prize, w.skipped ? 'ข้าม (ไม่อยู่)' : w.pending ? 'รอสุ่มรางวัล' : w.claimed ? 'รับของแล้ว' : 'ยังไม่รับ', w.claimed ? new Date(w.claimed).toLocaleString('th-TH') : ''])), [8, 28, 30, 28, 14, 20]);
+    add('ผู้ลงทะเบียน', [['เลข', 'ชื่อ-นามสกุล', 'หน่วยงาน', 'อยู่ในงาน', 'ระยะ (ม.)']].concat(st.attendees.map(a => [a.number, a.name, a.group, a.onSite, a.dist])), [8, 28, 34, 10, 10]);
+    if (wl) add('รูปขึ้นจอ', [['เวลาส่ง', 'ผู้ส่ง', 'ข้อความ', 'เวลาขึ้นจอ (วินาที)', 'ยอด (บาท)', 'สถานะ', 'หมายเหตุ']].concat(wl.items.map(x => [x.time ? new Date(x.time).toLocaleString('th-TH') : '', x.name, x.text, x.secs, x.amount, x.status, x.note])).concat([[], ['', '', '', 'รวมที่อนุมัติ', paid.reduce((s, x) => s + x.amount, 0)]]), [20, 20, 40, 16, 10, 12, 20]);
+    if (vt) add('ผลโหวต', [['อันดับ', 'ผู้เข้าประกวด', 'คะแนน']].concat(ranks.map((c, i) => [i + 1, c.name, c.votes])), [8, 30, 10]);
+    XLSX.writeFile(wb, 'newyear2570-summary.xlsx');
+    $('expMsg').textContent = 'ดาวน์โหลดแล้ว';
+  } catch (e) { $('expMsg').textContent = e.message; }
+  $('expBtn').disabled = false;
+});
 
 // ---------- เต็มจอ ----------
 {

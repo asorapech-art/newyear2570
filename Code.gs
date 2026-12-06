@@ -21,13 +21,17 @@ const SH_PRZ = 'รางวัล';
 const SH_WIN = 'ผู้ได้รางวัล';
 const ATT_HEAD = ['id', 'เลข', 'ชื่อ-นามสกุล', 'อีเมล', 'หน่วยงาน', 'lat', 'lng', 'ความแม่นยำ(ม.)', 'ระยะจากงาน(ม.)', 'อยู่ในงาน', 'เวลาลงทะเบียน'];
 const PRZ_HEAD = ['ลำดับ', 'ชื่อรางวัล', 'จำนวน', 'ผู้สนับสนุน'];
-const WIN_HEAD = ['เวลา', 'รางวัล', 'เลข', 'ชื่อ-นามสกุล', 'id', 'สถานะ'];
+const WIN_HEAD = ['เวลา', 'รางวัล', 'เลข', 'ชื่อ-นามสกุล', 'id', 'สถานะ', 'รับของแล้ว'];
 const SH_WALL = 'รูปขึ้นจอ';
 const WALL_HEAD = ['id', 'เวลาส่ง', 'ชื่อผู้ส่ง', 'ข้อความ', 'วินาที', 'ยอด(บาท)', 'รูป', 'สลิป', 'รหัสในสลิป', 'สถานะ', 'เวลาเริ่มแสดง', 'หมายเหตุ'];
 const SH_BG = 'พื้นหลังจอ';
 const BG_HEAD = ['fileId', 'เวลา', 'ชื่อไฟล์'];
 // แพ็กเกจเวลาขึ้นจอ: วินาที -> บาท
 const WALL_PLANS = { 60: 5, 90: 10 };
+const SH_CAND = 'ผู้เข้าประกวด';
+const CAND_HEAD = ['id', 'ชื่อ', 'รูป', 'เวลาเพิ่ม'];
+const SH_VOTE = 'โหวต';
+const VOTE_HEAD = ['อีเมล', 'id ผู้เข้าประกวด', 'เวลา'];
 const W_WAIT = 'รอตรวจ', W_OK = 'อนุมัติ', W_NO = 'ไม่อนุมัติ', W_SHOW = 'กำลังแสดง', W_DONE = 'แสดงแล้ว';
 
 function doGet(e) { return handle_(e.parameter || {}); }
@@ -48,7 +52,30 @@ function handle_(p) {
 }
 
 const ACTIONS = {
-  config: () => ({ ok: true, venue: venue_(), regOpen: regOpen_(), count: Math.max(0, sheet_(SH_ATT, ATT_HEAD).getLastRow() - 1) }),
+  config: () => ({ ok: true, venue: venue_(), regOpen: regOpen_(), count: Math.max(0, sheet_(SH_ATT, ATT_HEAD).getLastRow() - 1), countdownAt: props_().getProperty('COUNTDOWN_AT') || '' }),
+  setCountdown: p => { admin_(p); const t = new Date(p.at); if (isNaN(t)) throw new Error('เวลาไม่ถูกต้อง'); props_().setProperty('COUNTDOWN_AT', t.toISOString()); return { ok: true, countdownAt: t.toISOString() }; },
+  // ---- รับรางวัล: สแกนบัตร (id) หรือพิมพ์เลข (number) ----
+  claim: claim_,
+  // ---- ตรวจความพร้อม ----
+  health: health_,
+  // ---- โหวต ----
+  voteInfo: () => ({ ok: true, open: props_().getProperty('VOTE_OPEN') === '1', title: voteTitle_(), cands: cands_() }),
+  vote: vote_,
+  voteAdmin: p => { admin_(p); return voteState_(); },
+  setVote: p => { admin_(p); if (p.open !== undefined) props_().setProperty('VOTE_OPEN', p.open ? '1' : '0'); if (p.title) props_().setProperty('VOTE_TITLE', String(p.title).slice(0, 80)); return voteState_(); },
+  candAdd: p => {
+    admin_(p);
+    const name = String(p.name || '').trim().slice(0, 80); if (!name) throw new Error('กรุณากรอกชื่อผู้เข้าประกวด');
+    const photo = p.image ? saveImg_(p.image, 'cand-' + Date.now(), true) : '';
+    sheet_(SH_CAND, CAND_HEAD).appendRow([Utilities.getUuid().slice(0, 8), name, photo, new Date()]);
+    return voteState_();
+  },
+  candDel: p => {
+    admin_(p);
+    const sh = sheet_(SH_CAND, CAND_HEAD), v = sh.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(p.id)) sh.deleteRow(i + 1);
+    return voteState_();
+  },
   register: register_,
   ticket: p => {
     const r = rows_(SH_ATT).find(a => a.id === String(p.id || ''));
@@ -91,6 +118,7 @@ const ACTIONS = {
       if (p.what === 'attendees') { wipe(SH_ATT, ATT_HEAD); wipe(SH_WIN, WIN_HEAD); }
       else if (p.what === 'prizes') wipe(SH_PRZ, PRZ_HEAD);
       else if (p.what === 'winners') wipe(SH_WIN, WIN_HEAD);
+      else if (p.what === 'votes') wipe(SH_VOTE, VOTE_HEAD);
       else if (p.what === 'wall') wipe(SH_WALL, WALL_HEAD); // ไฟล์รูปยังอยู่ในโฟลเดอร์ Drive
       else throw new Error('ไม่รู้จักข้อมูลที่จะล้าง');
       return stateObj_();
@@ -246,7 +274,7 @@ function drawMany_(p) {
     const pool = shuffle_(pool_(st));
     if (!pool.length) throw new Error('ไม่มีเลขเหลือให้สุ่ม');
     const picks = pool.slice(0, n), now = new Date();
-    const rows = picks.map(a => [now, prize, "'" + a.number, a.name, a.id, prize ? '' : PENDING]);
+    const rows = picks.map(a => [now, prize, "'" + a.number, a.name, a.id, prize ? '' : PENDING, '']);
     const sh = sheet_(SH_WIN, WIN_HEAD);
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, WIN_HEAD.length).setValues(rows);
     const s2 = stateObj_();
@@ -273,6 +301,80 @@ function drawPrize_(p) {
       }
     }
     throw new Error('ไม่พบผู้โชคดีที่รอสุ่มรางวัล');
+  } finally { lock.releaseLock(); }
+}
+
+// ---------- รับรางวัล ----------
+function claim_(p) {
+  admin_(p);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const att = rows_(SH_ATT);
+    const num = String(p.number || '').replace(/\D/g, '');
+    const a = p.id ? att.find(x => x.id === String(p.id)) : att.find(x => num && x.number === num.padStart(4, '0'));
+    if (!a) return { ok: true, found: false };
+    const sh = sheet_(SH_WIN, WIN_HEAD);
+    if (sh.getRange(1, 7).getValue() === '') sh.getRange(1, 7).setValue(WIN_HEAD[6]).setFontWeight('bold');
+    const v = sh.getDataRange().getValues(), wins = [], now = new Date();
+    for (let i = 1; i < v.length; i++) {
+      if (String(v[i][4]) !== a.id || v[i][5] === SKIP) continue;
+      const w = { prize: String(v[i][1]), pending: v[i][5] === PENDING, claimed: v[i][6] ? new Date(v[i][6]).getTime() : 0, now: false };
+      if (p.confirm && !w.pending && w.prize && !w.claimed) { sh.getRange(i + 1, 7).setValue(now); w.claimed = now.getTime(); w.now = true; }
+      wins.push(w);
+    }
+    return { ok: true, found: true, attendee: pub_(a), wins };
+  } finally { lock.releaseLock(); }
+}
+
+// ---------- ตรวจความพร้อม ----------
+function health_(p) {
+  admin_(p);
+  const c = [], add = (name, ok, msg, warn) => c.push({ name, ok, warn: !!warn, msg });
+  try { const st = stateObj_();
+    add('เชื่อม Google Sheet', true, 'ผู้ลงทะเบียน ' + st.attendees.length + ' คน');
+    add('จุดจัดงาน', st.venue.set, st.venue.set ? 'รัศมี ' + st.venue.radius + ' ม.' : 'ยังไม่ได้ตั้ง กดตั้งที่สถานที่จัดงาน');
+    const q = st.prizes.reduce((s, x) => s + x.qty, 0);
+    add('รางวัล', q > 0, q ? st.prizes.length + ' รายการ ' + q + ' ชิ้น' : 'ยังไม่มีรางวัล');
+    add('เปิดรับลงทะเบียน', st.regOpen, st.regOpen ? 'เปิดอยู่' : 'ปิดอยู่ (เปิดเมื่อพร้อม)', !st.regOpen);
+    const test = rows_(SH_ATT).filter(a => /@example\.com$/i.test(a.email)).length;
+    add('ข้อมูลทดสอบ', !test, test ? 'ยังมีรายชื่อทดสอบ ' + test + ' คน (ล้างก่อนงาน)' : 'ไม่มี', !!test);
+    add('ผลการสุ่มค้าง', !st.winners.length, st.winners.length ? 'มีผลการสุ่มแล้ว ' + st.winners.length + ' รายการ' : 'ยังไม่มี', !!st.winners.length);
+  } catch (e) { add('เชื่อม Google Sheet', false, String(e.message || e)); }
+  try {
+    const f = folder_(); const t = f.createFile(Utilities.newBlob('ok', 'text/plain', 'health-check.txt'));
+    t.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); t.setTrashed(true);
+    add('Google Drive (รูปขึ้นจอ)', true, 'โฟลเดอร์ "' + f.getName() + '" พร้อม');
+  } catch (e) { add('Google Drive (รูปขึ้นจอ)', false, 'ใช้ไม่ได้: ' + (e.message || e) + ' (กด Run > setup เพื่ออนุญาตสิทธิ์)'); }
+  const w = wallState_();
+  add('พื้นหลังจอรูป', w.bgs.length > 0, w.bgs.length ? w.bgs.length + ' รูป' : 'ยังไม่มี (จอจะแสดงตราโรงเรียน)', !w.bgs.length);
+  const cd = props_().getProperty('COUNTDOWN_AT');
+  add('เวลานับถอยหลัง', !!cd, cd ? Utilities.formatDate(new Date(cd), 'Asia/Bangkok', 'd/M/yyyy HH:mm') : 'ใช้ค่าเริ่มต้น เที่ยงคืน 1 ม.ค. 2570', !cd);
+  return { ok: true, checks: c, time: new Date().getTime() };
+}
+
+// ---------- โหวต ----------
+function voteTitle_() { return props_().getProperty('VOTE_TITLE') || 'โหวตชุดสวยประจำงาน'; }
+function cands_() {
+  return sheet_(SH_CAND, CAND_HEAD).getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), name: String(r[1]), photo: String(r[2] || '') }));
+}
+function voteState_() {
+  const cands = cands_(), votes = sheet_(SH_VOTE, VOTE_HEAD).getDataRange().getValues().slice(1).filter(r => r[0]);
+  const n = {}; votes.forEach(r => { n[String(r[1])] = (n[String(r[1])] || 0) + 1; });
+  cands.forEach(c => { c.votes = n[c.id] || 0; });
+  return { ok: true, open: props_().getProperty('VOTE_OPEN') === '1', title: voteTitle_(), cands, total: votes.filter(r => cands.some(c => c.id === String(r[1]))).length };
+}
+function vote_(p) {
+  if (props_().getProperty('VOTE_OPEN') !== '1') throw new Error('ขณะนี้ปิดโหวต');
+  const email = String(p.email || '').trim().toLowerCase();
+  if (!rows_(SH_ATT).some(a => a.email === email)) throw new Error('ไม่พบอีเมลนี้ในรายชื่อผู้ลงทะเบียน ใช้อีเมลเดียวกับที่ลงทะเบียน');
+  const cand = cands_().find(c => c.id === String(p.cand || ''));
+  if (!cand) throw new Error('เลือกผู้เข้าประกวดก่อน');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = sheet_(SH_VOTE, VOTE_HEAD), v = sh.getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) if (String(v[i][0]) === email) { sh.getRange(i + 1, 2, 1, 2).setValues([[cand.id, new Date()]]); return { ok: true, changed: true, cand: cand.name }; }
+    sh.appendRow([email, cand.id, new Date()]);
+    return { ok: true, changed: false, cand: cand.name };
   } finally { lock.releaseLock(); }
 }
 
@@ -340,7 +442,7 @@ function stateObj_() {
   const prizes = sheet_(SH_PRZ, PRZ_HEAD).getDataRange().getValues().slice(1)
     .filter(r => String(r[1]).trim()).map(r => ({ order: Number(r[0]) || 0, name: String(r[1]), qty: Number(r[2]) || 1, sponsor: String(r[3] || '') }));
   const winners = sheet_(SH_WIN, WIN_HEAD).getDataRange().getValues().slice(1)
-    .filter(r => r[2] !== '').map(r => ({ time: r[0], prize: String(r[1]), number: String(r[2]).replace(/^'/, '').padStart(4, '0'), name: String(r[3]), id: String(r[4]), skipped: r[5] === SKIP, pending: r[5] === PENDING }));
+    .filter(r => r[2] !== '').map(r => ({ time: r[0], prize: String(r[1]), number: String(r[2]).replace(/^'/, '').padStart(4, '0'), name: String(r[3]), id: String(r[4]), skipped: r[5] === SKIP, pending: r[5] === PENDING, claimed: r[6] ? new Date(r[6]).getTime() : 0 }));
   return { ok: true, attendees, prizes, winners, venue: venue_(), regOpen: regOpen_() };
 }
 
@@ -401,7 +503,8 @@ function out_(o) {
 
 /** รันครั้งแรกจากเมนู Run เพื่อสร้างแท็บและขอสิทธิ์ */
 function setup() {
-  sheet_(SH_ATT, ATT_HEAD); sheet_(SH_PRZ, PRZ_HEAD); sheet_(SH_WIN, WIN_HEAD); sheet_(SH_WALL, WALL_HEAD); sheet_(SH_BG, BG_HEAD);
+  sheet_(SH_ATT, ATT_HEAD); sheet_(SH_PRZ, PRZ_HEAD); sheet_(SH_WIN, WIN_HEAD); sheet_(SH_WALL, WALL_HEAD); sheet_(SH_BG, BG_HEAD); sheet_(SH_CAND, CAND_HEAD); sheet_(SH_VOTE, VOTE_HEAD);
+  const w = sheet_(SH_WIN, WIN_HEAD); if (w.getRange(1, 7).getValue() === '') w.getRange(1, 7).setValue(WIN_HEAD[6]).setFontWeight('bold');
   folder_(); // ขอสิทธิ์ Google Drive และสร้างโฟลเดอร์เก็บรูป
   if (!props_().getProperty('ADMIN_PIN')) props_().setProperty('ADMIN_PIN', String(Math.floor(100000 + Math.random() * 900000)));
   Logger.log('ADMIN_PIN = ' + props_().getProperty('ADMIN_PIN'));
