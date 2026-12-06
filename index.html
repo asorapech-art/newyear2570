@@ -215,7 +215,9 @@ body.fs #draw .crest{margin-top:0}
 @keyframes wob{0%,100%{transform:translate(-50%,-50%) rotate(-1.2deg)}50%{transform:translate(-50%,-51%) rotate(1deg)}}
 .wtag{position:absolute;left:-2.2vh;top:-3.4vh;background:linear-gradient(#e01a3c,#9e0b1f);color:var(--yel);font-family:Kanit;font-weight:700;font-size:3.2vh;padding:.6vh 2vh;border-radius:1vh;border:.35vh solid var(--yel);transform:rotate(-7deg);box-shadow:0 .8vh 2vh #0006;white-space:nowrap}
 .wbar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#8e0a1df0,#c8102ef0,#8e0a1df0);border-top:.45vh solid var(--yel);padding:1.2vh 3vw 1.8vh;font-family:Sarabun,sans-serif;font-size:max(32px,2.963vh);line-height:1.35;text-align:center}
-.wtxt{display:flex;gap:.8em;align-items:baseline;justify-content:center;flex-wrap:wrap}
+.wbar{overflow:hidden}.wtxt{display:inline-flex;gap:.8em;align-items:baseline;white-space:nowrap;will-change:transform;animation:marq var(--d,14s) linear infinite}
+@keyframes marq{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+.wbar{text-align:left;padding-left:0;padding-right:0}
 .wtxt small{font-size:.72em;color:#ffe9a6}
 .wprog{position:absolute;left:0;right:0;bottom:0;height:.6vh;background:#0005}.wprog i{display:block;height:100%;width:0;background:var(--yel)}
 .wfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -226,6 +228,11 @@ body.fs #draw .crest{margin-top:0}
 .wqr{position:absolute;right:2vw;top:2.4vh;background:#fffaf0;color:var(--red2);border:.4vh solid var(--yel);border-radius:1.6vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;display:flex;gap:1.2vh;align-items:center;font-family:Kanit;box-shadow:0 1vh 3vh #0006;z-index:3;line-height:1.2}
 .wqr canvas{width:15vh;height:15vh;display:block}.wqr b{display:block;font-size:3vh}.wqr span{display:block;font-size:2.2vh;color:var(--red)}.wqr small{display:block;font-size:1.8vh;color:#7a5a4a;margin-top:.5vh}
 #wall.showing .wqr{transform:scale(.8);transform-origin:top right}
+.wqr{cursor:pointer;transition:all .5s cubic-bezier(.2,1.2,.4,1)}.wqr em{display:block;font:400 1.5vh Sarabun;color:#9a7a6a;font-style:normal;margin-top:.4vh}
+#wall.qr-m .wqr canvas{width:32vh;height:32vh}#wall.qr-m .wqr b{font-size:4.4vh}#wall.qr-m .wqr span{font-size:3.2vh}#wall.qr-m .wqr small{font-size:2.6vh}
+#wall.qr-m.showing .wqr{transform:none}
+#wall.qr-l .wqr{right:50%;top:50%;transform:translate(50%,-50%);flex-direction:column;padding:2.4vh 3vh;gap:1.4vh;text-align:center;z-index:6;box-shadow:0 0 0 100vmax #0009,0 2vh 6vh #000a}
+#wall.qr-l .wqr canvas{width:62vh;height:62vh}#wall.qr-l .wqr b{font-size:6vh}#wall.qr-l .wqr span{font-size:4vh}#wall.qr-l .wqr small{font-size:3vh}.wqr small i{display:block;font-style:normal}#wall.qr-l .wqr small i{display:inline;margin:0 .6em}
 /* เมนูเพิ่มเติม */
 #morenav{position:fixed;left:50%;bottom:max(70px,calc(2.4vw + 30px));transform:translateX(-50%);z-index:51;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:18px;background:#5c0716f2;border:2px solid var(--gold);box-shadow:0 10px 30px #0007;width:min(460px,calc(100vw - 16px))}
 #morenav a{display:block;padding:10px 14px;border-radius:12px;color:#ffe9a8;font:500 max(15px,.85vw) Kanit,sans-serif;text-decoration:none}
@@ -433,7 +440,7 @@ body.fs #morenav{display:none!important}
       <div class="wbar"><div class="wtxt"><span id="wtext"></span><small id="wname"></small></div><div class="wprog"><i id="wprog"></i></div></div>
     </div>
     <button type="button" id="wallFs">⛶ เต็มจอ</button>
-    <div class="wqr"><canvas id="wqrc" width="330" height="330"></canvas><div><b>ส่งรูปขึ้นจอ</b><span>สแกนเลย</span><small>1 นาที 5 บาท<br>1 นาที 30 วิ 10 บาท</small></div></div>
+    <div class="wqr"><canvas id="wqrc" width="660" height="660"></canvas><div><b>ส่งรูปขึ้นจอ</b><span>สแกนเลย</span><small><i>1 นาที 5 บาท</i><i>1 นาที 30 วิ 10 บาท</i></small><em id="wqrHint">แตะเพื่อขยาย QR</em></div></div>
   </div>
 </section>
 
@@ -1684,6 +1691,16 @@ function openWall() {
   $('wall').addEventListener('dblclick', e => { if (!e.target.closest('button,a,canvas')) $('fsBtn').click(); });
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('wallFs').classList.add('hidden');
 }
+// QR บนจอรูป: แตะ (หรือกด Q) เพื่อสลับขนาด เล็ก > กลาง > ใหญ่กลางจอ
+{
+  const SZ = ['', 'qr-m', 'qr-l'], HINT = ['แตะเพื่อขยาย QR', 'แตะอีกครั้งเพื่อขยายเต็มจอ', 'แตะเพื่อย่อ QR'];
+  let qi = 0; try { qi = Math.max(0, SZ.indexOf(localStorage.getItem('ny-qr') || '')); } catch (e) {}
+  const apply = () => { for (const c of SZ) if (c) $('wall').classList.remove(c); if (SZ[qi]) $('wall').classList.add(SZ[qi]); $('wqrHint').textContent = HINT[qi]; try { localStorage.setItem('ny-qr', SZ[qi]); } catch (e) {} };
+  const cycle = () => { qi = (qi + 1) % SZ.length; apply(); };
+  $('wall').querySelector('.wqr').addEventListener('click', cycle);
+  addEventListener('keydown', e => { if ((e.key === 'q' || e.key === 'Q') && !$('v-wall').classList.contains('hidden') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) cycle(); });
+  apply();
+}
 function stopWall() { clearInterval(wallT); clearTimeout(wallBg.t); cancelAnimationFrame(wallRaf); wallT = null; wallCur = null; wallBg.key = ''; $('wall').classList.remove('showing'); $('wshow').classList.add('hidden'); }
 async function wallPoll() {
   if (wallBusy) return; wallBusy = true;
@@ -1751,6 +1768,7 @@ function startShow(item, start) {
   const url = imgUrl(item.photo);
   $('wimg').src = url; $('wblur').style.backgroundImage = `url("${url}")`;
   $('wtext').textContent = item.text || 'สวัสดีปีใหม่ 2570'; $('wname').textContent = item.name ? '— ' + item.name : '';
+  { const t = $('wtext').parentElement; t.style.animation = 'none'; void t.offsetWidth; const w = t.scrollWidth; t.style.setProperty('--d', Math.max(10, (innerWidth + w) / (innerWidth * 0.09)) + 's'); t.style.animation = ''; }
   wallFx(); $('wshow').classList.remove('hidden'); $('wall').classList.add('showing');
   const p = $('wphoto'); p.classList.remove('wob'); void p.offsetWidth; p.classList.add('wob');
   try { SND.unlock(); SND.pop(); setTimeout(() => SND.pop(), 140); } catch (e) {}
