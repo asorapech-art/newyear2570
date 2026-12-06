@@ -227,12 +227,14 @@ body.fs #draw .crest{margin-top:0}
 @keyframes twinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
 .wqr{position:absolute;right:2vw;top:2.4vh;background:#fffaf0;color:var(--red2);border:.4vh solid var(--yel);border-radius:1.6vh;padding:1.1vh 1.6vh 1.1vh 1.1vh;display:flex;gap:1.2vh;align-items:center;font-family:Kanit;box-shadow:0 1vh 3vh #0006;z-index:3;line-height:1.2}
 .wqr canvas{width:15vh;height:15vh;display:block}.wqr b{display:block;font-size:3vh}.wqr span{display:block;font-size:2.2vh;color:var(--red)}.wqr small{display:block;font-size:1.8vh;color:#7a5a4a;margin-top:.5vh}
-#wall.showing .wqr{transform:scale(.8);transform-origin:top right}
-.wqr{cursor:pointer;transition:all .5s cubic-bezier(.2,1.2,.4,1)}.wqr em{display:block;font:400 1.5vh Sarabun;color:#9a7a6a;font-style:normal;margin-top:.4vh}
-#wall.qr-m .wqr canvas{width:32vh;height:32vh}#wall.qr-m .wqr b{font-size:4.4vh}#wall.qr-m .wqr span{font-size:3.2vh}#wall.qr-m .wqr small{font-size:2.6vh}
-#wall.qr-m.showing .wqr{transform:none}
-#wall.qr-l .wqr{right:50%;top:50%;transform:translate(50%,-50%);flex-direction:column;padding:2.4vh 3vh;gap:1.4vh;text-align:center;z-index:6;box-shadow:0 0 0 100vmax #0009,0 2vh 6vh #000a}
-#wall.qr-l .wqr canvas{width:62vh;height:62vh}#wall.qr-l .wqr b{font-size:6vh}#wall.qr-l .wqr span{font-size:4vh}#wall.qr-l .wqr small{font-size:3vh}.wqr small i{display:block;font-style:normal}#wall.qr-l .wqr small i{display:inline;margin:0 .6em}
+/* QR อยู่มุมขวาบนเสมอ ไม่บังรูป; รูปผู้ส่งเว้นขอบซ้ายขวาเท่ากับกล่อง QR เพื่อไม่ให้ทับกัน */
+#wall{--qr:15vh}#wall.qr-m{--qr:24vh}
+.wqr{flex-direction:column;text-align:center;gap:.6vh;padding:1.1vh;cursor:pointer;transition:all .5s cubic-bezier(.2,1.2,.4,1)}
+.wqr canvas{width:var(--qr);height:var(--qr);transition:all .5s cubic-bezier(.2,1.2,.4,1)}
+.wqr b{font-size:calc(var(--qr) * .17)}.wqr span{font-size:calc(var(--qr) * .12)}.wqr small{font-size:calc(var(--qr) * .1)}
+.wqr small i{display:block;font-style:normal}.wqr em{display:block;font:400 1.4vh Sarabun;color:#9a7a6a;font-style:normal}
+body.fs .wqr em{display:none}
+.wphoto img{max-width:calc(100vw - 2 * (var(--qr) + 2.2vh + 4.5vw))!important}
 /* เมนูเพิ่มเติม */
 #morenav{position:fixed;left:50%;bottom:max(70px,calc(2.4vw + 30px));transform:translateX(-50%);z-index:51;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:18px;background:#5c0716f2;border:2px solid var(--gold);box-shadow:0 10px 30px #0007;width:min(460px,calc(100vw - 16px))}
 #morenav a{display:block;padding:10px 14px;border-radius:12px;color:#ffe9a8;font:500 max(15px,.85vw) Kanit,sans-serif;text-decoration:none}
@@ -1691,9 +1693,9 @@ function openWall() {
   $('wall').addEventListener('dblclick', e => { if (!e.target.closest('button,a,canvas')) $('fsBtn').click(); });
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('wallFs').classList.add('hidden');
 }
-// QR บนจอรูป: แตะ (หรือกด Q) เพื่อสลับขนาด เล็ก > กลาง > ใหญ่กลางจอ
+// QR บนจอรูป: แตะ (หรือกด Q) เพื่อสลับขนาด ปกติ / ใหญ่ (อยู่มุมเสมอ รูปบนจอสำคัญที่สุด)
 {
-  const SZ = ['', 'qr-m', 'qr-l'], HINT = ['แตะเพื่อขยาย QR', 'แตะอีกครั้งเพื่อขยายเต็มจอ', 'แตะเพื่อย่อ QR'];
+  const SZ = ['', 'qr-m'], HINT = ['แตะเพื่อขยาย QR', 'แตะเพื่อย่อ QR'];
   let qi = 0; try { qi = Math.max(0, SZ.indexOf(localStorage.getItem('ny-qr') || '')); } catch (e) {}
   const apply = () => { for (const c of SZ) if (c) $('wall').classList.remove(c); if (SZ[qi]) $('wall').classList.add(SZ[qi]); $('wqrHint').textContent = HINT[qi]; try { localStorage.setItem('ny-qr', SZ[qi]); } catch (e) {} };
   const cycle = () => { qi = (qi + 1) % SZ.length; apply(); };
