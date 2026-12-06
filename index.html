@@ -97,7 +97,9 @@ body.fs{padding-bottom:0}
 #topnav a.on{background:var(--yel);color:#5c0716}
 #topnav button{background:#ffffff1a;color:#fff}
 body.fs #topnav,body.fs #mockbar{display:none!important}
-body.walling #topnav{bottom:auto;top:12px;left:12px;transform:none;opacity:.35;transition:opacity .3s}body.walling #topnav:hover,body.walling #topnav:focus-within{opacity:1}
+body.walling #topnav{bottom:auto;top:12px;transition:opacity .4s}body.walling.idle #topnav:not(:hover):not(:focus-within){opacity:0}
+#wallFs{position:absolute;left:2vw;bottom:calc(max(32px,2.963vh) * 1.35 + 4.5vh);z-index:4;min-height:max(48px,4.4vh);padding:.6vh 2vh;font-family:Kanit;font-size:max(18px,2vh);border-radius:40px;border:2px solid var(--yel);background:#5c0716e6;color:#fff;cursor:pointer;transition:opacity .4s}
+body.fs #wallFs{display:none}body.walling.idle #wallFs:not(:hover){opacity:0}
 #draw .btn,#draw select{font-size:max(16px,1.1vw);min-height:max(48px,3vw)}
 @media(max-width:420px){#topnav a,#topnav button{padding:6px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -352,6 +354,7 @@ body.fs #draw .crest{margin-top:0}
       <div class="wphoto" id="wphoto"><img id="wimg" alt=""><span class="wtag">สวัสดีปีใหม่ 2570</span></div>
       <div class="wbar"><div class="wtxt"><span id="wtext"></span><small id="wname"></small></div><div class="wprog"><i id="wprog"></i></div></div>
     </div>
+    <button type="button" id="wallFs">⛶ เต็มจอ</button>
     <div class="wqr"><canvas id="wqrc" width="330" height="330"></canvas><div><b>ส่งรูปขึ้นจอ</b><span>สแกนเลย</span><small>1 นาที 5 บาท<br>1 นาที 30 วิ 10 บาท</small></div></div>
   </div>
 </section>
@@ -1460,6 +1463,15 @@ function openWall() {
   show('wall');
   drawQR($('wqrc'), location.origin + location.pathname + '#photo');
   wallPoll(); clearInterval(wallT); wallT = setInterval(wallPoll, 5000);
+}
+// จอรูป: ปุ่มเต็มจอ, ดับเบิลคลิกจอเพื่อเต็มจอ, ซ่อนปุ่มเมื่อไม่ขยับเมาส์ 4 วินาที
+{
+  let idleT = null;
+  const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 4000); };
+  ['mousemove', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true })); wake();
+  $('wallFs').addEventListener('click', () => $('fsBtn').click());
+  $('wall').addEventListener('dblclick', e => { if (!e.target.closest('button,a,canvas')) $('fsBtn').click(); });
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('wallFs').classList.add('hidden');
 }
 function stopWall() { clearInterval(wallT); clearTimeout(wallBg.t); cancelAnimationFrame(wallRaf); wallT = null; wallCur = null; wallBg.key = ''; $('wall').classList.remove('showing'); $('wshow').classList.add('hidden'); }
 async function wallPoll() {
