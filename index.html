@@ -106,7 +106,12 @@ nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
       <label for="email">อีเมล <span class="mut">(1 อีเมล ได้ 1 สิทธิ์)</span></label>
       <input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="200">
       <label for="group">กลุ่มสาระ / หน่วยงาน <span class="mut">(ไม่บังคับ)</span></label>
-      <input id="group" type="text" maxlength="120">
+      <select id="group">
+        <option value="">เลือกกลุ่มสาระ / หน่วยงาน</option>
+        <optgroup label="กลุ่มสาระ / ฝ่าย (11 กลุ่ม)"><option>กลุ่มสาระการเรียนรู้ภาษาไทย</option><option>กลุ่มสาระการเรียนรู้คณิตศาสตร์</option><option>กลุ่มสาระการเรียนรู้วิทยาศาสตร์</option><option>กลุ่มสาระการเรียนรู้เทคโนโลยี</option><option>กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนาและวัฒนธรรม</option><option>กลุ่มสาระการเรียนรู้สุขศึกษาและพลศึกษา</option><option>กลุ่มสาระการเรียนรู้ศิลปะ</option><option>กลุ่มสาระการเรียนรู้การงานอาชีพ</option><option>กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ</option><option>ฝ่ายบริหาร</option><option>กิจกรรมพัฒนาผู้เรียน</option></optgroup>
+        <optgroup label="บุคลากรอื่น"><option>นักการ</option><option>ลูกจ้างประจำ</option><option value="__other">อื่น ๆ (ระบุเอง)</option></optgroup>
+      </select>
+      <input id="groupOther" type="text" maxlength="120" class="hidden" placeholder="ระบุหน่วยงาน" style="margin-top:8px" aria-label="ระบุหน่วยงาน">
       <div class="notice">เมื่อกดลงทะเบียน ระบบจะขอใช้<strong>ตำแหน่งของเครื่อง</strong>หนึ่งครั้ง เพื่อยืนยันว่าคุณอยู่ที่งานจริง (ลงทะเบียนได้เฉพาะในบริเวณงาน) ข้อมูลชื่อ อีเมล และตำแหน่ง ใช้สำหรับงานนี้เท่านั้น</div>
       <div id="ferr" class="err" role="alert"></div>
       <button id="fbtn" class="btn full" type="submit">ลงทะเบียนรับบัตร</button>
@@ -325,10 +330,11 @@ function getPos() {
 }
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('name').value.trim(), email = $('email').value.trim(), group = $('group').value.trim();
+  const name = $('name').value.trim(), email = $('email').value.trim(), group = $('group').value === '__other' ? $('groupOther').value.trim() : $('group').value;
   $('ferr').textContent = '';
   if (!name) return $('ferr').textContent = 'กรุณากรอกชื่อ-นามสกุล';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return $('ferr').textContent = 'รูปแบบอีเมลไม่ถูกต้อง';
+  if ($('group').value === '__other' && !group) return $('ferr').textContent = 'กรุณาระบุหน่วยงาน';
   const b = $('fbtn'); b.disabled = true; b.textContent = 'กำลังขอตำแหน่ง...';
   try {
     const pos = await getPos();
@@ -340,6 +346,7 @@ $('f').addEventListener('submit', async e => {
   b.disabled = false; b.textContent = 'ลงทะเบียนรับบัตร';
 });
 
+$('group').addEventListener('change', () => { const o = $('group').value === '__other'; $('groupOther').classList.toggle('hidden', !o); if (o) $('groupOther').focus(); });
 async function openTicket(id) {
   show('ticket'); $('tmsg').textContent = 'กำลังโหลดบัตร...';
   try { const r = await api('ticket', { id }); await renderTicket(r.ticket, ''); }
