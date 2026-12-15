@@ -97,6 +97,13 @@ body.fs{padding-bottom:0}
 #topnav a.on,#topnav #moreBtn.on{background:var(--yel);color:#5c0716}
 #topnav button{background:#ffffff1a;color:#fff}
 body.fs #topnav,body.fs #mockbar{display:none!important}
+/* ผู้ร่วมงานทั่วไป (ไม่ได้เข้าระบบผู้ดูแล) ไม่เห็นเมนูเจ้าหน้าที่ */
+body:not(.staff) #topnav,body:not(.staff) #morenav{display:none!important}body:not(.staff){padding-bottom:0}
+.mine-act{display:flex;flex-direction:column;gap:10px;margin-top:18px}.mine-act .btn{font-size:20px}
+#draw .sp{font-family:Kanit;color:#fff6cf;font-size:clamp(16px,2vw,3.2vh);margin-top:-.4vh}#draw .sp:empty{display:none}
+#qover{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#2e030bd9;padding:16px}
+#qover form{background:#fff8e1;color:#2a1215;border:4px solid var(--gold);border-radius:18px;padding:22px 24px;width:min(520px,94vw);font-size:18px}
+#qover h2{margin:0 0 4px;font-family:Kanit;color:var(--red)}#qover input{width:100%}#qover .row{display:flex;gap:10px;margin-top:16px}#qover .row .btn{flex:1}
 body.walling #topnav{bottom:auto;top:12px;transition:opacity .4s}body.walling.idle #topnav:not(:hover):not(:focus-within){opacity:0}
 #wallFs{position:absolute;left:2vw;bottom:calc(max(32px,2.963vh) * 1.35 + 4.5vh);z-index:4;min-height:max(48px,4.4vh);padding:.6vh 2vh;font-family:Kanit;font-size:max(18px,2vh);border-radius:40px;border:2px solid var(--yel);background:#5c0716e6;color:#fff;cursor:pointer;transition:opacity .4s}
 body.fs #wallFs{display:none}body.walling.idle #wallFs:not(:hover){opacity:0}
@@ -382,6 +389,10 @@ body.fs #morenav{display:none!important}
       <a id="tdl" class="btn gold" download="ticket.png">บันทึกบัตรเป็นรูป PNG</a>
       <p><strong>กรุณาบันทึกรูปบัตรเก็บไว้</strong> ใช้แสดงในงาน<br><span class="mut">ถ้ากดไม่ได้ (เช่นเปิดใน LINE) ให้กดค้างที่รูปบัตรแล้วเลือก "บันทึกรูปภาพ"</span></p>
     </div>
+    <div id="tmine" class="mine-act hidden">
+      <a class="btn" href="#photo">📷 ส่งรูปขึ้นจอใหญ่</a>
+      <a class="linkbtn" href="#new" style="text-align:center">ลงทะเบียนให้อีกคนด้วยเครื่องนี้</a>
+    </div>
     <p id="terr" class="err" style="text-align:center"></p>
   </main>
 </section>
@@ -394,10 +405,12 @@ body.fs #morenav{display:none!important}
       <label id="lns">ลุ้นเลขแบบ <select id="dns"></select></label>
       <label id="lps">ลุ้นรางวัลแบบ <select id="dps"></select></label>
       <label id="ln"><span id="lnt">จำนวนคน</span> <input id="dn" type="number" min="1" max="100" inputmode="numeric"></label>
+      <label title="ระยะเวลาลุ้นของรูปแบบนี้ ตั้งแยกกันได้ทุกรูปแบบ">เวลาลุ้น <input id="dsec" type="number" min="2" max="60" step="1" inputmode="numeric"> วินาที</label>
       <button class="btn ghost" id="dsnd" type="button">🔊 เสียง</button>
     </div>
     <img class="crest" src="crest.png" alt="">
     <div class="prize" id="dprize"></div>
+    <div class="sp" id="dsp"></div>
     <div class="big" id="dnum" aria-live="polite">----</div>
     <div class="who" id="dwho"></div>
     <div id="dgrid" class="hidden"></div>
@@ -408,6 +421,7 @@ body.fs #morenav{display:none!important}
         <button class="btn ghost hidden" id="d2"></button>
         <button class="btn ghost" id="dshow">ดูชื่อ</button>
         <button class="btn ghost" id="dundo">ข้าม (ไม่อยู่ในงาน)</button>
+        <button class="btn ghost" id="dquick" type="button">⚡ รางวัลด่วน</button>
       </div>
     </div>
     <div class="opts" id="dhint"></div>
@@ -420,6 +434,7 @@ body.fs #morenav{display:none!important}
 <section id="v-photo" class="hidden">
   <header class="top"><img class="crest" src="crest.png" alt=""><small>โรงเรียนนางรอง</small><h1>ส่งรูปขึ้นจอใหญ่</h1></header>
   <main>
+    <p id="phBack" class="hidden" style="text-align:center;margin:0 0 12px"><a class="btn ghost" href="#register">🎫 ดูบัตรของฉัน</a></p>
     <div id="phMine" class="card hidden" style="margin-bottom:18px"><h3>รูปที่ส่งแล้ว</h3><div id="phList"></div></div>
     <div id="phClosed" class="card closed hidden"><h2>ยังไม่เปิดรับรูป</h2><p class="mut">ลองใหม่อีกครั้งระหว่างงาน</p></div>
     <form id="phf" class="card hidden" novalidate>
@@ -812,7 +827,7 @@ function mockApi(p) {
 function hav(a1, o1, a2, o2) { const R = 6371000, r = x => x * Math.PI / 180, dA = r(a2 - a1), dO = r(o2 - o1); const h = Math.sin(dA / 2) ** 2 + Math.cos(r(a1)) * Math.cos(r(a2)) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 
 // ---------- routing ----------
-function show(v) { for (const s of document.querySelectorAll('section')) s.classList.toggle('hidden', s.id !== 'v-' + v);
+function show(v) { for (const s of document.querySelectorAll('section')) s.classList.toggle('hidden', s.id !== 'v-' + v); document.body.classList.toggle('staff', !!PIN);
   const nv = v === 'ticket' || v === 'login' ? (location.hash.slice(1) || 'register') : v;
   for (const a of document.querySelectorAll('#topnav a,#morenav a')) a.classList.toggle('on', a.dataset.v === nv); $('moreBtn').classList.toggle('on', MORE_V.includes(v)); document.body.classList.toggle('drawing', v === 'draw'); document.body.classList.toggle('covering', v === 'cover'); document.body.classList.toggle('walling', ['wall', 'winners', 'votes', 'countdown'].includes(v)); if (v !== 'claim' && camStream) stopCam(); if (v !== 'winners') clearInterval(winT); if (v !== 'votes') clearInterval(vsT); if (v !== 'countdown') { clearInterval(cdT); clearInterval(cdFw); } if (v !== 'cover') clearInterval(coverTimer); if (v !== 'wall' && wallT) stopWall(); if (v !== 'admin') clearInterval(wallAdmT); if (v !== 'photo') clearInterval(phTimer); }
 function route() {
@@ -824,9 +839,13 @@ function route() {
   if (['claim', 'winners', 'votes'].includes(h)) { if (!PIN) return show('login'); return ({ claim: openClaim, winners: openWinners, votes: openVotes })[h](); }
   if (h === 'wall') { if (!PIN) return show('login'); return openWall(); }
   if (h === 'draw' || h === 'admin') { if (!PIN) return show('login'); return h === 'draw' ? openDraw() : openAdmin(); }
-  if (h !== 'register' && q.get('t')) return openTicket(q.get('t'));
+  if (h !== 'register' && h !== 'new' && q.get('t')) return openTicket(q.get('t'));
+  // เคยลงทะเบียนด้วยเครื่องนี้แล้ว: แสดงบัตรเดิมแทนฟอร์ม
+  const mine = myTicket();
+  if (mine && h !== 'new') return openTicket(mine, 'คุณลงทะเบียนแล้ว นี่คือบัตรของคุณ');
   show('register'); checkOpen();
 }
+function myTicket() { try { return localStorage.getItem('ny-ticket') || ''; } catch (e) { return ''; } }
 async function checkOpen() {
   try { const c = await api('config'); $('fclosed').classList.toggle('hidden', !!c.regOpen); $('f').classList.toggle('hidden', !c.regOpen); } catch (e) {}
 }
@@ -851,7 +870,7 @@ $('f').addEventListener('submit', async e => {
     const pos = await getPos();
     b.textContent = 'กำลังออกบัตร...';
     const r = await api('register', { name, email, group, lat: pos?.lat ?? null, lng: pos?.lng ?? null, accuracy: pos?.accuracy ?? null });
-    try { localStorage.setItem('ny-email', email); } catch (x) {}
+    try { localStorage.setItem('ny-email', email); localStorage.setItem('ny-ticket', r.ticket.id); } catch (x) {}
     history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(r.ticket.id));
     await renderTicket(r.ticket, r.existing ? 'อีเมลนี้ลงทะเบียนไว้แล้ว นี่คือบัตรเดิมของคุณ' : 'ลงทะเบียนสำเร็จ');
   } catch (err) { $('ferr').textContent = err.message; }
@@ -859,10 +878,16 @@ $('f').addEventListener('submit', async e => {
 });
 
 $('group').addEventListener('change', () => { const o = $('group').value === '__other'; $('groupOther').classList.toggle('hidden', !o); if (o) $('groupOther').focus(); });
-async function openTicket(id) {
-  show('ticket'); $('tmsg').textContent = 'กำลังโหลดบัตร...';
-  try { const r = await api('ticket', { id }); await renderTicket(r.ticket, ''); }
-  catch (e) { $('tmsg').textContent = ''; $('terr').textContent = 'ไม่พบบัตรนี้'; $('tsave').classList.add('hidden'); }
+async function openTicket(id, msg) {
+  show('ticket'); $('tmsg').textContent = 'กำลังโหลดบัตร...'; $('terr').textContent = ''; $('timg').removeAttribute('src');
+  let r;
+  try { r = await api('ticket', { id }); }
+  catch (e) {
+    // บัตรที่จำไว้ถูกล้างไปแล้ว (เช่นผู้ดูแลล้างข้อมูล) ให้ลงทะเบียนใหม่ได้
+    if (id === myTicket() && /not_found|ไม่พบ/i.test(e.message)) { try { localStorage.removeItem('ny-ticket'); } catch (x) {} show('register'); checkOpen(); return; }
+    $('tmsg').textContent = ''; $('terr').textContent = 'ไม่พบบัตรนี้'; $('tsave').classList.add('hidden'); $('tmine').classList.add('hidden'); return;
+  }
+  await renderTicket(r.ticket, msg || '');
 }
 
 let crestP = null;
@@ -871,7 +896,8 @@ function loadCrest() {
   return crestP;
 }
 async function renderTicket(t, msg) {
-  show('ticket'); $('tmsg').textContent = msg;
+  show('ticket'); $('tmsg').textContent = msg; $('tmsg').classList.toggle('done', !!msg); $('terr').textContent = '';
+  $('tmine').classList.toggle('hidden', t.id !== myTicket());
   try { await Promise.all([document.fonts.load('700 100px Kanit'), document.fonts.load('500 40px Kanit'), document.fonts.load('400 30px Sarabun')]); } catch (e) {}
   const url = location.origin + location.pathname + '?t=' + encodeURIComponent(t.id) + '&openExternalBrowser=1';
   const c = drawTicket(t, url, await loadCrest(), (parseInt(t.number, 10) || 0) % TICKET_STYLES.length, { school: SCHOOL, event: EVENT_NAME });
@@ -1130,8 +1156,11 @@ const DMODES = {
 };
 const NSTYLES = { roll: 'ตัวเลขวิ่ง', digits: 'เปิดทีละหลัก', wheel: 'หมุนวงล้อ', box: 'กล่องของขวัญ' };
 const PSTYLES = { wheel: 'หมุนวงล้อรางวัล', cards: 'เลือกไพ่รางวัล', slot: 'ชื่อรางวัลวิ่ง' };
-let DS = { mode: 'pick', ns: 'roll', ps: 'wheel', n: 10, fin: 5 };
-try { Object.assign(DS, JSON.parse(localStorage.getItem('ny-draw') || '{}')); } catch (e) {}
+const SEC_DEF = { pick: 6, prizeFirst: 6, people: 6, batch: 6, final: 12 };
+let DS = { mode: 'pick', ns: 'roll', ps: 'wheel', n: 10, fin: 5, sec: { ...SEC_DEF } };
+try { const o = JSON.parse(localStorage.getItem('ny-draw') || '{}'); Object.assign(DS, o); DS.sec = { ...SEC_DEF, ...(o.sec || {}) }; } catch (e) {}
+// เวลาลุ้นของรูปแบบที่เลือก (มิลลิวินาที)
+const secMs = () => Math.max(2, Math.min(60, Number(DS.sec[DS.mode]) || SEC_DEF[DS.mode] || 6)) * 1000;
 const saveDS = () => { try { localStorage.setItem('ny-draw', JSON.stringify(DS)); } catch (e) {} };
 
 function overlay(html) {
@@ -1147,37 +1176,37 @@ function startRoll(el, quiet) {
   return () => { clearInterval(t); el.classList.remove('rolling'); };
 }
 const NREVEAL = {
-  async roll(el, num) {
-    const stop = startRoll(el); await sleep(1200); stop();
+  async roll(el, num, T) {
+    const stop = startRoll(el); await sleep(T * 0.45); stop();
     const d = num.split('');
     for (let i = 0; i < 4; i++) {
-      const t0 = Date.now(), dur = i === 3 ? 900 : 380;
+      const t0 = Date.now(), dur = T * (i === 3 ? 0.25 : 0.1);
       while (Date.now() - t0 < dur) { el.textContent = d.slice(0, i).join('') + Array.from({ length: 4 - i }, () => rnd(10)).join(''); SND.tick(); await sleep(55); }
       el.textContent = d.slice(0, i + 1).join('') + Array.from({ length: 3 - i }, () => rnd(10)).join(''); SND.click();
     }
     el.textContent = num;
   },
-  async digits(el, num) {
-    const d = ['?', '?', '?', '?']; el.textContent = d.join('');
+  async digits(el, num, T) {
+    const d = ['?', '?', '?', '?']; el.textContent = d.join(''); const u = T / 7.1;
     for (let i = 0; i < 4; i++) {
-      const stop = SND.drum(), t0 = Date.now(), dur = i === 3 ? 2200 : 1000;
+      const stop = SND.drum(), t0 = Date.now(), dur = u * (i === 3 ? 2.2 : 1);
       while (Date.now() - t0 < dur) { d[i] = String(rnd(10)); el.textContent = d.join(''); await sleep(55); }
-      stop(); d[i] = num[i]; el.textContent = d.join(''); SND.thunk(); bump(el); await sleep(i === 2 ? 700 : 400);
+      stop(); d[i] = num[i]; el.textContent = d.join(''); SND.thunk(); bump(el); await sleep(u * (i === 2 ? 0.7 : 0.4));
     }
   },
-  async wheel(el, num) {
+  async wheel(el, num, T) {
     const others = S.attendees.map(a => a.number).filter(x => x !== num);
     const labels = []; while (labels.length < 15) labels.push(others.length ? others[rnd(others.length)] : String(rnd(9999) + 1).padStart(4, '0'));
     const idx = rnd(16); labels.splice(idx, 0, num);
-    await spinWheel('หมุนวงล้อหาผู้โชคดี', labels, idx);
+    await spinWheel('หมุนวงล้อหาผู้โชคดี', labels, idx, wheelMs(T));
     el.textContent = num;
   },
-  async box(el, num) {
+  async box(el, num, T) {
     const o = overlay(`<h2>กล่องนี้เป็นของใคร?</h2><div class="gift shake">${GIFT_SVG}<div class="num">${esc(num)}</div></div>`);
     const gift = o.querySelector('.gift'); const stop = SND.drum();
-    await sleep(1600); gift.classList.add('fast'); await sleep(1300); stop();
+    await sleep(T * 0.32); gift.classList.add('fast'); await sleep(T * 0.26); stop();
     gift.classList.remove('shake', 'fast'); gift.classList.add('open'); SND.boom(); FX.flash(); FX.burst(innerWidth * devicePixelRatio / 2, innerHeight * devicePixelRatio * 0.35);
-    await sleep(2200); closeOverlay(); el.textContent = num;
+    await sleep(Math.max(1500, T * 0.42)); closeOverlay(); el.textContent = num;
   },
 };
 const GIFT_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1187,6 +1216,8 @@ const GIFT_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
   <rect x="88" y="62" width="24" height="30" fill="#ffd200"/>
   <path d="M100 62 C70 20 40 40 62 58 C72 66 92 64 100 62 C108 64 128 66 138 58 C160 40 130 20 100 62Z" fill="#ffd200" stroke="#b8860b" stroke-width="3"/></g></svg>`;
 
+// วงล้อหมุนจริง = เวลาลุ้นหักช่วงกะพริบตอนหยุด (~1.7 วินาที)
+const wheelMs = T => Math.max(1500, T - 1700);
 // วงล้อ: labels = ข้อความแต่ละช่อง, idx = ช่องที่จะหยุด
 function spinWheel(title, labels, idx, ms = 5600) {
   return new Promise(async done => {
@@ -1226,19 +1257,19 @@ function spinWheel(title, labels, idx, ms = 5600) {
   });
 }
 // วงล้อรางวัล
-async function prizeWheel(prize) {
+async function prizeWheel(prize, T = secMs()) {
   let names = remaining().filter(p => p.left > 0).map(p => p.name);
   if (!names.includes(prize)) names.push(prize);
   names = names.filter(n => n !== prize).sort(() => Math.random() - 0.5).slice(0, 15); names.splice(rnd(names.length + 1), 0, prize);
   while (names.length < 8) names = names.concat(names);
   const idxs = names.map((n, i) => n === prize ? i : -1).filter(i => i >= 0);
-  await spinWheel('หมุนวงล้อรางวัล', names, idxs[rnd(idxs.length)]);
+  await spinWheel('หมุนวงล้อรางวัล', names, idxs[rnd(idxs.length)], wheelMs(T));
 }
-async function prizeSlot(prize) {
+async function prizeSlot(prize, T = secMs()) {
   const names = remaining().filter(p => p.left > 0).map(p => p.name); if (!names.length) names.push(prize);
   const o = overlay(`<h2>ลุ้นรางวัล</h2><div class="slot"></div>`), el = o.querySelector('.slot');
-  let d = 50;
-  while (d < 420) { el.textContent = names[rnd(names.length)]; SND.tick(); await sleep(d); d *= 1.09; }
+  const spin = Math.max(1000, T - 1500), t0 = Date.now();
+  for (let k; (k = (Date.now() - t0) / spin) < 1;) { el.textContent = names[rnd(names.length)]; SND.tick(); await sleep(50 + 370 * k * k); }
   el.textContent = prize; bump(el, 'in'); SND.thunk(); await sleep(1500); closeOverlay();
 }
 // เลือกไพ่: getPrize() จะถูกเรียกตอนกดเลือกไพ่ แล้วคืนชื่อรางวัล
@@ -1253,18 +1284,18 @@ function prizeCards(getPrize, who) {
       const c = e.target.closest('.pcard'); if (!c || wrap.classList.contains('picked')) return;
       wrap.classList.add('picked'); SND.click(); const stop = SND.drum();
       let prize; try { prize = await getPrize(); } catch (err) { stop(); closeOverlay(); return resolve({ error: err }); }
-      await sleep(900); stop();
+      const T = secMs(); await sleep(T * 0.22); stop();
       c.querySelector('.fr').textContent = prize; c.classList.add('flip', 'mine'); SND.flip(); SND.thunk();
-      await sleep(1300);
+      await sleep(T * 0.33);
       const pool = names.filter(n => n !== prize);
       for (const x of wrap.querySelectorAll('.pcard:not(.mine)')) { x.querySelector('.fr').textContent = pool.length ? pool[rnd(pool.length)] : prize; x.classList.add('flip', 'dim'); }
-      SND.flip(); await sleep(1800); closeOverlay(); resolve({ prize });
+      SND.flip(); await sleep(Math.max(1200, T * 0.45)); closeOverlay(); resolve({ prize });
     });
   });
 }
-async function revealPrize(prize) {
-  if (DS.ps === 'slot') return prizeSlot(prize);
-  return prizeWheel(prize);
+async function revealPrize(prize, T = secMs()) {
+  if (DS.ps === 'slot') return prizeSlot(prize, T);
+  return prizeWheel(prize, T);
 }
 function pickPrizeLocal() {
   const r = remaining().filter(p => p.left > 0), tot = r.reduce((s, p) => s + p.left, 0);
@@ -1285,6 +1316,7 @@ $('dmode').addEventListener('change', () => { DS.mode = $('dmode').value; saveDS
 $('dns').addEventListener('change', () => { DS.ns = $('dns').value; saveDS(); });
 $('dps').addEventListener('change', () => { DS.ps = $('dps').value; saveDS(); });
 $('dn').addEventListener('change', () => { const v = Math.max(1, Math.min(100, parseInt($('dn').value, 10) || 1)); if (DS.mode === 'final') DS.fin = Math.max(2, Math.min(12, v)); else DS.n = v; saveDS(); paintDraw(); });
+$('dsec').addEventListener('change', () => { const v = Math.max(2, Math.min(60, parseInt($('dsec').value, 10) || SEC_DEF[DS.mode])); DS.sec[DS.mode] = v; $('dsec').value = v; saveDS(); });
 const paintSnd = () => { $('dsnd').textContent = SND.on ? '🔊 เสียงเปิด' : '🔇 เสียงปิด'; };
 $('dsnd').addEventListener('click', () => { SND.on = !SND.on; SND.unlock(); paintSnd(); if (SND.on) SND.pop(); }); paintSnd();
 
@@ -1321,6 +1353,7 @@ function paintDraw() {
   $('lnt').textContent = m === 'final' ? 'ผู้เข้ารอบ' : 'จำนวนคน';
   if (m === 'batch') { const l = (rem.find(p => p.name === $('dsel').value) || {}).left || 1; $('dn').max = Math.max(1, l); if (DS.n > l) DS.n = Math.max(1, l); }
   $('dn').value = m === 'final' ? DS.fin : DS.n;
+  if (document.activeElement !== $('dsec')) $('dsec').value = secMs() / 1000;
   // พื้นที่แสดงผล
   const useGrid = m === 'batch' || m === 'final' || (m === 'people' && (cPhase === 'people' || !cCur));
   const bigOn = !useGrid || (m === 'people' && cPhase === 'prize' && cCur);
@@ -1356,6 +1389,7 @@ function paintDraw() {
     final: 'ระบบจะคัดออกทีละคนจนเหลือผู้ชนะ 1 คน',
   };
   $('dhint').textContent = hints[m];
+  if (!busy) paintSp(m === 'prizeFirst' ? bPrize : m === 'people' ? '' : last ? last.prize : $('dsel').value);
   $('dwins').innerHTML = S.winners.length ? 'ออกแล้ว: ' + S.winners.slice().reverse().slice(0, 80).map(w => `<span class="${w.skipped ? 'sk' : ''}">${esc(w.number)}${w.prize ? ' · ' + esc(w.prize) : w.pending ? ' · รอสุ่มรางวัล' : ''}</span>`).join('') : '';
 }
 function paintGrid() {
@@ -1380,38 +1414,41 @@ $('dgo').addEventListener('click', primary);
 async function revealOne(call, prize) {
   const el = $('dnum'); grid = []; paintDraw(); $('dnum').classList.remove('hidden');
   $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
-  const stop = startRoll(el, DS.ns !== 'roll'); let r;
+  const stop = startRoll(el, DS.ns !== 'roll'), t0 = Date.now(); let r;
   try { r = await call(); } finally { stop(); }
-  await NREVEAL[DS.ns](el, r.picked.number);
+  // เวลาที่รอเซิร์ฟเวอร์นับรวมในเวลาลุ้นแล้ว
+  await NREVEAL[DS.ns](el, r.picked.number, Math.max(1500, secMs() - (Date.now() - t0)));
   S = r; last = r.picked; el.textContent = last.number; el.classList.add('glow'); bump(el);
-  $('dprize').textContent = prize ? '🎉 ' + prize : 'ผู้โชคดี'; bump($('dprize'), 'in');
+  $('dprize').textContent = prize ? '🎉 ' + prize : 'ผู้โชคดี'; bump($('dprize'), 'in'); paintSp(prize);
   celebrate(2);
 }
+// ชื่อผู้มอบรางวัล (ถ้ามี) แสดงใต้ชื่อรางวัล
+function paintSp(name) { const p = name && S.prizes.find(x => x.name === name); $('dsp').textContent = p && p.sponsor ? 'มอบโดย ' + p.sponsor : ''; }
 async function doPick() { const prize = $('dsel').value; await revealOne(() => api('draw', { prize }), prize); }
 async function doPrizeFirst() {
   if (!bPrize) {
     const prize = pickPrizeLocal(); $('dnum').textContent = '----'; $('dnum').classList.remove('glow'); $('dwho').textContent = ''; last = null;
     if (DS.ps === 'cards') { const r = await prizeCards(async () => prize, 'ประธาน'); if (r.error) throw r.error; }
     else await revealPrize(prize);
-    bPrize = prize; $('dprize').textContent = '🎁 ' + prize; bump($('dprize'), 'in'); SND.fanfare(); FX.confetti(90);
+    bPrize = prize; $('dprize').textContent = '🎁 ' + prize; bump($('dprize'), 'in'); paintSp(prize); SND.fanfare(); FX.confetti(90);
     return;
   }
   const prize = bPrize; await revealOne(() => api('draw', { prize }), prize); bPrize = '';
 }
 async function doPeople() {
   if (cPhase === 'people') {
-    const r = await api('drawMany', { n: DS.n });
+    const t0 = Date.now(), r = await api('drawMany', { n: DS.n });
     grid = []; last = null; $('dprize').textContent = `ผู้โชคดี ${r.picks.length} คน`;
-    await popCards(r.picks.map(p => ({ ...p, state: 'wait' })));
+    await popCards(r.picks.map(p => ({ ...p, state: 'wait' })), Math.max(1500, secMs() - (Date.now() - t0)));
     S = r; celebrate(1); return;
   }
   // ผู้โชคดีกดสุ่มรางวัลเอง
   const c = grid.find(x => x.id === cCur); if (!c) return;
   let res;
   if (DS.ps === 'cards') { const r = await prizeCards(() => api('drawPrize', { id: c.id }).then(x => (res = x, x.prize)), 'หมายเลข ' + c.number); if (r.error) throw r.error; }
-  else { const stop = SND.drum(); try { res = await api('drawPrize', { id: c.id }); } finally { stop(); } await revealPrize(res.prize); }
+  else { const stop = SND.drum(), t0 = Date.now(); try { res = await api('drawPrize', { id: c.id }); } finally { stop(); } await revealPrize(res.prize, Math.max(1500, secMs() - (Date.now() - t0))); }
   S = res; c.prize = res.prize; c.state = 'done';
-  $('dprize').textContent = '🎉 ' + res.prize; bump($('dprize'), 'in'); $('dnum').classList.add('glow'); celebrate(2);
+  $('dprize').textContent = '🎉 ' + res.prize; bump($('dprize'), 'in'); paintSp(res.prize); $('dnum').classList.add('glow'); celebrate(2);
   await sleep(2600); nextCur();
 }
 function nextCur() {
@@ -1444,9 +1481,9 @@ $('dgrid').addEventListener('click', async e => {
   }
 });
 // การ์ดเด้งขึ้นทีละใบ
-async function popCards(list) {
+async function popCards(list, total = secMs()) {
   grid = []; paintDraw(); $('dnum').classList.add('hidden'); $('dgrid').classList.remove('hidden');
-  const per = Math.max(140, Math.min(650, 6500 / list.length));
+  const per = Math.max(120, total / Math.max(1, list.length));
   for (const p of list) {
     const c = { ...p, shown: '----' }; grid.push(c); paintGrid();
     const card = $('dgrid').lastElementChild; card.classList.add('pop'); SND.pop();
@@ -1458,22 +1495,25 @@ async function popCards(list) {
 }
 async function doBatch() {
   const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
-  $('dprize').textContent = prize; last = null; const stop = SND.drum(); let r;
+  $('dprize').textContent = prize; last = null; const stop = SND.drum(), t0 = Date.now(); let r;
   try { r = await api('drawMany', { n: DS.n, prize }); } finally { stop(); }
-  await popCards(r.picks.map(p => ({ ...p, state: 'done' })));
+  await popCards(r.picks.map(p => ({ ...p, state: 'done' })), Math.max(1500, secMs() - (Date.now() - t0)));
   S = r; $('dprize').textContent = `🎉 ${prize} · ${r.picks.length} รางวัล`; bump($('dprize'), 'in'); celebrate(2);
 }
 async function doFinal() {
   const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
   $('dprize').textContent = prize; $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
-  const r = await api('draw', { prize, decoys: DS.fin - 1 });
+  const t0 = Date.now(), r = await api('draw', { prize, decoys: DS.fin - 1 });
   const list = [r.picked, ...(r.decoys || [])].sort(() => Math.random() - 0.5).map(p => ({ ...p, state: '', prize: '' }));
   $('dprize').textContent = `${prize} · ผู้เข้ารอบ ${list.length} คน`;
-  await popCards(list); await sleep(900);
+  // แบ่งเวลาลุ้น: เปิดการ์ด 25% พัก 7% คัดออก 68% (คนสุดท้ายนานกว่า 1.7 เท่า)
+  const T = Math.max(3000, secMs() - (Date.now() - t0));
+  await popCards(list, T * 0.25); await sleep(T * 0.07);
   const decoys = grid.filter(c => c.id !== r.picked.id).sort(() => Math.random() - 0.5);
+  const step = T * 0.68 / Math.max(1, decoys.length + 0.7);
   const stop = SND.drum();
   for (let i = 0; i < decoys.length; i++) {
-    await sleep(i >= decoys.length - 1 ? 2600 : 1500);
+    await sleep(i >= decoys.length - 1 ? step * 1.7 : step);
     decoys[i].state = 'out'; paintGrid(); SND.lose();
     $('dprize').textContent = decoys.length - i - 1 > 1 ? `เหลือ ${decoys.length - i} คน` : 'คนสุดท้าย!';
   }
@@ -1503,8 +1543,39 @@ $('dundo').addEventListener('click', async () => {
     paintDraw(); $('dwho').textContent = 'ข้ามเลข ' + target.number + ' แล้ว กดสุ่มใหม่ได้เลย';
   } catch (e) { $('derr').textContent = e.message; }
 });
+// ---------- รางวัลด่วน: ผู้ใหญ่ใจดีเพิ่มรางวัลระหว่างงาน ----------
+$('dquick').addEventListener('click', () => {
+  if (busy || $('qover')) return;
+  const o = document.createElement('div'); o.id = 'qover';
+  o.innerHTML = `<form novalidate><h2>⚡ รางวัลด่วน</h2><p class="mut" style="margin:0">เพิ่มรางวัลทันที แล้วกดสุ่มได้เลย (บันทึกลงชีตรางวัลด้วย)</p>
+    <label for="qName">ชื่อรางวัล</label><input id="qName" type="text" maxlength="80" placeholder="เช่น เงินสด 1,000 บาท" autocomplete="off">
+    <label for="qQty">จำนวนรางวัล</label><input id="qQty" type="number" min="1" max="100" value="1" inputmode="numeric">
+    <label for="qSp">มอบโดย <span class="mut">(ไม่ใส่ก็ได้)</span></label><input id="qSp" type="text" maxlength="80" placeholder="เช่น ท่านนายอำเภอ" autocomplete="off">
+    <p id="qErr" class="err"></p>
+    <div class="row"><button type="button" class="btn ghost" id="qCancel">ยกเลิก</button><button class="btn gold" id="qOk">เพิ่มรางวัล</button></div></form>`;
+  document.body.appendChild(o); $('qName').focus();
+  const close = () => o.remove();
+  $('qCancel').onclick = close; o.addEventListener('click', e => { if (e.target === o) close(); });
+  o.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  o.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('qName').value.trim(), qty = Math.max(1, Math.min(100, parseInt($('qQty').value, 10) || 1)), sponsor = $('qSp').value.trim();
+    if (!name) return $('qErr').textContent = 'กรุณาใส่ชื่อรางวัล';
+    if (S.prizes.some(p => p.name === name)) return $('qErr').textContent = 'มีรางวัลชื่อนี้แล้ว กรุณาตั้งชื่อให้ต่างกัน เช่น เติมชื่อผู้มอบต่อท้าย';
+    $('qOk').disabled = true; $('qOk').textContent = 'กำลังเพิ่ม...';
+    try { S = await api('setPrizes', { prizes: [{ name, qty, sponsor }], mode: 'append' }); }
+    catch (err) { $('qErr').textContent = err.message; $('qOk').disabled = false; $('qOk').textContent = 'เพิ่มรางวัล'; return; }
+    close();
+    // ใช้รูปแบบที่เลือกรางวัลเองได้ ถ้าตอนนี้เป็นแบบอื่นให้สลับไปแบบ 1 (1 รางวัล) หรือแบบ 4 (หลายรางวัล)
+    if (!['pick', 'batch', 'final'].includes(DS.mode)) { DS.mode = qty > 1 ? 'batch' : 'pick'; $('dmode').value = DS.mode; saveDS(); }
+    resetStage(); plainChosen = false; paintDraw();
+    $('dsel').value = name; if (DS.mode === 'batch') DS.n = qty; paintDraw();
+    $('dprize').textContent = '⚡ รางวัลด่วน: ' + name + (qty > 1 ? ' (' + qty + ' รางวัล)' : ''); bump($('dprize'), 'in'); paintSp(name);
+    SND.fanfare(); FX.confetti(70);
+  });
+});
 addEventListener('keydown', e => {
-  if ($('v-draw').classList.contains('hidden') || $('dover') && $('dover').querySelector('.cards')) return;
+  if ($('v-draw').classList.contains('hidden') || $('qover') || $('dover') && $('dover').querySelector('.cards')) return;
   if ((e.code === 'Space' || e.code === 'Enter') && (e.target === document.body || e.target.id === 'dgo')) { e.preventDefault(); primary(); }
 });
 
@@ -1645,6 +1716,7 @@ let phTimer = null;
 const myWall = () => { try { return JSON.parse(localStorage.getItem('ny-wall') || '[]'); } catch (e) { return []; } };
 async function openPhoto() {
   show('photo'); $('pherr').textContent = '';
+  $('phBack').classList.toggle('hidden', !myTicket());
   $('ppNo').textContent = PP_ID.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); $('ppName').textContent = PP_NAME;
   paintPP();
   try { const r = await api('wallInfo'); $('phClosed').classList.toggle('hidden', !!r.open); $('phf').classList.toggle('hidden', !r.open); }
