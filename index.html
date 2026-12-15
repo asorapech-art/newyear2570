@@ -1362,7 +1362,7 @@ function paintDraw() {
   $('draw').classList.toggle('hasgrid', grid.length > 0);
   $('draw').classList.toggle('withgrid', grid.length > 0 && !$('dnum').classList.contains('hidden'));
   if (!busy && !(m === 'people' && cPhase === 'prize')) {
-    if (m === 'prizeFirst') $('dprize').textContent = bPrize || 'กดสุ่มรางวัลก่อน';
+    if (m === 'prizeFirst') { if (bPrize) $('dprize').textContent = '🎁 ' + bPrize; else if (!last) $('dprize').textContent = 'กดสุ่มรางวัลก่อน'; }
     else if (m === 'people') $('dprize').textContent = 'สุ่มผู้โชคดีทีละกลุ่ม';
     else if (!last && !grid.length) $('dprize').textContent = $('dsel').value;
   }
@@ -1389,7 +1389,8 @@ function paintDraw() {
     final: 'ระบบจะคัดออกทีละคนจนเหลือผู้ชนะ 1 คน',
   };
   $('dhint').textContent = hints[m];
-  if (!busy) paintSp(m === 'prizeFirst' ? bPrize : m === 'people' ? '' : last ? last.prize : $('dsel').value);
+  // ระหว่างแสดงผล ให้ชื่อผู้มอบของรางวัลที่เพิ่งออกค้างอยู่ ไม่เปลี่ยนตามรางวัลถัดไปในรายการ
+  if (!busy) paintSp(last || grid.length ? spNow : m === 'prizeFirst' ? bPrize : m === 'people' ? '' : $('dsel').value);
   $('dwins').innerHTML = S.winners.length ? 'ออกแล้ว: ' + S.winners.slice().reverse().slice(0, 80).map(w => `<span class="${w.skipped ? 'sk' : ''}">${esc(w.number)}${w.prize ? ' · ' + esc(w.prize) : w.pending ? ' · รอสุ่มรางวัล' : ''}</span>`).join('') : '';
 }
 function paintGrid() {
@@ -1423,7 +1424,8 @@ async function revealOne(call, prize) {
   celebrate(2);
 }
 // ชื่อผู้มอบรางวัล (ถ้ามี) แสดงใต้ชื่อรางวัล
-function paintSp(name) { const p = name && S.prizes.find(x => x.name === name); $('dsp').textContent = p && p.sponsor ? 'มอบโดย ' + p.sponsor : ''; }
+let spNow = '';
+function paintSp(name) { spNow = name || ''; const p = name && S.prizes.find(x => x.name === name); $('dsp').textContent = p && p.sponsor ? 'มอบโดย ' + p.sponsor : ''; }
 async function doPick() { const prize = $('dsel').value; await revealOne(() => api('draw', { prize }), prize); }
 async function doPrizeFirst() {
   if (!bPrize) {
@@ -1458,6 +1460,7 @@ function nextCur() {
 }
 function focusCur() {
   const c = grid.find(x => x.id === cCur); const el = $('dnum');
+  paintSp('');
   if (!c) { el.textContent = '----'; $('dwho').textContent = ''; return; }
   el.textContent = c.number; el.classList.remove('glow'); bump(el);
   $('dprize').textContent = `เชิญหมายเลข ${c.number} กดสุ่มรางวัล`;
@@ -1495,14 +1498,14 @@ async function popCards(list, total = secMs()) {
 }
 async function doBatch() {
   const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
-  $('dprize').textContent = prize; last = null; const stop = SND.drum(), t0 = Date.now(); let r;
+  $('dprize').textContent = prize; paintSp(prize); last = null; const stop = SND.drum(), t0 = Date.now(); let r;
   try { r = await api('drawMany', { n: DS.n, prize }); } finally { stop(); }
   await popCards(r.picks.map(p => ({ ...p, state: 'done' })), Math.max(1500, secMs() - (Date.now() - t0)));
   S = r; $('dprize').textContent = `🎉 ${prize} · ${r.picks.length} รางวัล`; bump($('dprize'), 'in'); celebrate(2);
 }
 async function doFinal() {
   const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
-  $('dprize').textContent = prize; $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
+  $('dprize').textContent = prize; paintSp(prize); $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
   const t0 = Date.now(), r = await api('draw', { prize, decoys: DS.fin - 1 });
   const list = [r.picked, ...(r.decoys || [])].sort(() => Math.random() - 0.5).map(p => ({ ...p, state: '', prize: '' }));
   $('dprize').textContent = `${prize} · ผู้เข้ารอบ ${list.length} คน`;
