@@ -97,6 +97,8 @@ body.fs{padding-bottom:0}
 #topnav a.on,#topnav #moreBtn.on{background:var(--yel);color:#5c0716}
 #topnav button{background:#ffffff1a;color:#fff}
 body.fs #topnav,body.fs #mockbar{display:none!important}
+#geohelp{background:#fff3c4;border-color:#e0a800;text-align:left;line-height:1.7}#geohelp .btn{display:inline-block}
+#offbar{position:fixed;left:0;right:0;top:0;z-index:90;background:#222;color:#fff;text-align:center;padding:8px;font-size:16px}
 /* ผู้ร่วมงานทั่วไป (ไม่ได้เข้าระบบผู้ดูแล) ไม่เห็นเมนูเจ้าหน้าที่ */
 body:not(.staff) #topnav,body:not(.staff) #morenav{display:none!important}body:not(.staff){padding-bottom:0}
 .mine-act{display:flex;flex-direction:column;gap:10px;margin-top:18px}.mine-act .btn{font-size:20px}
@@ -374,8 +376,10 @@ body.fs #morenav{display:none!important}
       </select>
       <input id="groupOther" type="text" maxlength="120" class="hidden" placeholder="ระบุหน่วยงาน" style="margin-top:8px" aria-label="ระบุหน่วยงาน">
       <div class="notice">เมื่อกดลงทะเบียน ระบบจะขอใช้<strong>ตำแหน่งของเครื่อง</strong>หนึ่งครั้ง เพื่อยืนยันว่าคุณอยู่ที่งานจริง (ลงทะเบียนได้เฉพาะในบริเวณงาน) ข้อมูลชื่อ อีเมล และตำแหน่ง ใช้สำหรับงานนี้เท่านั้น</div>
+      <div id="geohelp" class="notice geohelp hidden" role="alert"></div>
       <div id="ferr" class="err" role="alert"></div>
       <button id="fbtn" class="btn full" type="submit">ลงทะเบียนรับบัตร</button>
+      <p class="mut" style="text-align:center;font-size:14px;margin:10px 0 0">เคยลงทะเบียนแล้วแต่บัตรหาย หรือเปลี่ยนเครื่อง/เบราว์เซอร์: กรอกอีเมลเดิม ระบบจะแสดงบัตรเดิม (เลขเดิม)</p>
     </form>
   </main>
 </section>
@@ -693,11 +697,28 @@ async function api(action, data = {}) {
   const body = Object.assign({ action }, data);
   if (['state','draw','drawMany','drawPrize','claim','health','voteAdmin','setVote','candAdd','candDel','setCountdown','wallAdmin','wallSlip','wallReview','wallShow','wallDone','setWallOpen','bgAdd','bgDel','setBgSecs','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
   if (MOCK) return mockApi(body);
-  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-  const j = await r.json();
-  if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
-  return j;
+  // คำสั่งที่ส่งซ้ำได้ปลอดภัย (ส่งซ้ำแล้วไม่เกิดผลซ้ำ เช่น ลงทะเบียนอีเมลเดิมได้บัตรเดิม)
+  // คำสั่งสุ่มรางวัลจะไม่ส่งซ้ำเอง เพื่อไม่ให้ได้ผู้โชคดีเกินจำนวน
+  const safe = SAFE_RETRY.includes(action), tries = safe ? 4 : 1;
+  for (let k = 1; ; k++) {
+    let j = null, netErr = null;
+    try {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 30000);
+      try {
+        const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac.signal });
+        j = await r.json();
+      } finally { clearTimeout(to); }
+    } catch (e) { netErr = e; }
+    const busyErr = j && !j.ok && /lock|timed? ?out|too many|invoked|service|try again|ไม่ว่าง/i.test(j.error || '');
+    if ((netErr || busyErr) && k < tries) { apiNote(`สัญญาณช้า กำลังลองใหม่ (${k + 1}/${tries})...`); await sleep(1200 * k + Math.random() * 1500); continue; }
+    if (netErr) throw new Error(navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อแล้วลองใหม่' : 'เชื่อมต่อระบบไม่ได้ (เน็ตช้าหรือหลุด) กรุณากดใหม่อีกครั้ง');
+    if (busyErr) throw new Error('ระบบมีผู้ใช้พร้อมกันจำนวนมาก กรุณารอสักครู่แล้วกดใหม่');
+    if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+    return j;
+  }
 }
+const SAFE_RETRY = ['config', 'register', 'ticket', 'login', 'state', 'health', 'wallInfo', 'wallStatus', 'voteInfo', 'wallAdmin', 'voteAdmin'];
+let apiNoteFn = null; const apiNote = t => { if (apiNoteFn) apiNoteFn(t); };
 
 // โหมดทดลอง: เลียนแบบ Code.gs ด้วย localStorage
 function mockApi(p) {
@@ -846,17 +867,31 @@ function route() {
   show('register'); checkOpen();
 }
 function myTicket() { try { return localStorage.getItem('ny-ticket') || ''; } catch (e) { return ''; } }
+let LOC_MODE = 'block';
 async function checkOpen() {
-  try { const c = await api('config'); $('fclosed').classList.toggle('hidden', !!c.regOpen); $('f').classList.toggle('hidden', !c.regOpen); } catch (e) {}
+  try { const c = await api('config'); LOC_MODE = (c.venue && c.venue.mode) || 'block'; $('fclosed').classList.toggle('hidden', !!c.regOpen); $('f').classList.toggle('hidden', !c.regOpen); } catch (e) {}
 }
 addEventListener('hashchange', () => { if (!PIN) { try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {} } route(); });
 
 // ---------- ลงทะเบียน ----------
+let geoErr = 0; // 1 = ไม่อนุญาต, 2 = หาตำแหน่งไม่ได้, 3 = หมดเวลา
 function getPos() {
-  return new Promise(res => {
-    if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), () => res(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  const once = high => new Promise(res => {
+    if (!navigator.geolocation) { geoErr = 2; return res(null); }
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }), e => { geoErr = e.code || 2; res(null); }, { enableHighAccuracy: high, timeout: high ? 12000 : 15000, maximumAge: 60000 });
   });
+  // ในอาคาร GPS อาจจับไม่ได้ ลองใหม่อีกครั้งด้วยตำแหน่งจาก Wi-Fi/เสาสัญญาณ
+  return once(true).then(p => p || geoErr === 1 ? p : once(false));
+}
+function showGeoHelp() {
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), el = $('geohelp');
+  let h;
+  if (IN_APP) h = `<b>เปิดในแอป ${IN_APP === 'line' ? 'LINE' : 'Facebook'} จะขอตำแหน่งไม่ได้</b><br>กดปุ่มด้านล่างเพื่อเปิดใน Chrome / Safari แล้วลงทะเบียนอีกครั้ง<br><a class="btn gold" style="margin-top:8px" href="${esc(extUrl('register'))}">เปิดใน Chrome / Safari</a>`;
+  else if (geoErr === 1) h = '<b>เครื่องไม่อนุญาตให้ใช้ตำแหน่ง</b><br>' + (ios
+    ? '1. เปิด <b>การตั้งค่า</b> → <b>ความเป็นส่วนตัวและความปลอดภัย</b> → <b>บริการหาตำแหน่ง</b> ให้เปิดอยู่<br>2. ในหน้าเดียวกัน เลือก <b>Safari</b> (หรือ Chrome) → เลือก <b>ขณะใช้งานแอป</b><br>3. กลับมาที่หน้านี้ กดรีเฟรช แล้วกดลงทะเบียนใหม่ เมื่อถามให้กด <b>อนุญาต</b>'
+    : '1. แตะไอคอน 🔒 หรือ ⓘ หน้าช่องที่อยู่เว็บด้านบน → <b>สิทธิ์</b> → <b>ตำแหน่ง</b> → <b>อนุญาต</b><br>2. ตรวจว่าเปิด <b>ตำแหน่ง (Location)</b> ที่แถบเมนูด้านบนของเครื่องแล้ว<br>3. กดลงทะเบียนใหม่');
+  else h = '<b>ยังหาตำแหน่งไม่ได้</b><br>ลองเปิด <b>ตำแหน่ง (Location)</b> และ <b>Wi-Fi</b> ของเครื่อง เดินไปใกล้ประตูหรือหน้าต่างสักครู่ แล้วกดลงทะเบียนใหม่<br>ถ้ายังไม่ได้ ติดต่อโต๊ะลงทะเบียนของงาน';
+  el.innerHTML = h; el.classList.remove('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -868,13 +903,15 @@ $('f').addEventListener('submit', async e => {
   const b = $('fbtn'); b.disabled = true; b.textContent = 'กำลังขอตำแหน่ง...';
   try {
     const pos = await getPos();
-    b.textContent = 'กำลังออกบัตร...';
+    if (!pos && LOC_MODE !== 'flag') { showGeoHelp(); b.disabled = false; b.textContent = 'ลงทะเบียนรับบัตร'; return; }
+    $('geohelp').classList.add('hidden');
+    b.textContent = 'กำลังออกบัตร...'; apiNoteFn = t => b.textContent = t;
     const r = await api('register', { name, email, group, lat: pos?.lat ?? null, lng: pos?.lng ?? null, accuracy: pos?.accuracy ?? null });
     try { localStorage.setItem('ny-email', email); localStorage.setItem('ny-ticket', r.ticket.id); } catch (x) {}
     history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(r.ticket.id));
     await renderTicket(r.ticket, r.existing ? 'อีเมลนี้ลงทะเบียนไว้แล้ว นี่คือบัตรเดิมของคุณ' : 'ลงทะเบียนสำเร็จ');
   } catch (err) { $('ferr').textContent = err.message; }
-  b.disabled = false; b.textContent = 'ลงทะเบียนรับบัตร';
+  apiNoteFn = null; b.disabled = false; b.textContent = 'ลงทะเบียนรับบัตร';
 });
 
 $('group').addEventListener('change', () => { const o = $('group').value === '__other'; $('groupOther').classList.toggle('hidden', !o); if (o) $('groupOther').focus(); });
@@ -1405,7 +1442,11 @@ async function primary() {
   if (busy || Date.now() < coolUntil) return; SND.unlock();
   $('derr').textContent = ''; busy = true; paintDraw();
   try { await ({ pick: doPick, prizeFirst: doPrizeFirst, people: doPeople, batch: doBatch, final: doFinal })[DS.mode](); }
-  catch (e) { $('derr').textContent = e.message; $('dnum').classList.remove('rolling'); closeOverlay(); }
+  catch (e) {
+    $('derr').textContent = e.message; $('dnum').classList.remove('rolling'); closeOverlay();
+    // เน็ตหลุดระหว่างสุ่ม: ผลอาจบันทึกแล้วแต่ไม่กลับมา ดึงรายการล่าสุดให้ดูก่อนกดใหม่
+    if (/เชื่อมต่อ|อินเทอร์เน็ต/.test(e.message)) { $('derr').textContent += ' · ตรวจรายการ "ออกแล้ว" ด้านล่างก่อนกดใหม่ (อาจสุ่มสำเร็จแล้วแต่ผลไม่กลับมา)'; try { S = await api('state'); } catch (x) {} }
+  }
   busy = false; coolUntil = Date.now() + 1500; paintDraw();
   $('dgo').disabled = true; setTimeout(() => { if (!busy) $('dgo').disabled = DS.mode === 'people' && cPhase === 'prize' && !cCur; }, 1500);
 }
@@ -1967,6 +2008,26 @@ if (IN_APP) {
   document.body.prepend(bar);
   bar.querySelector('.later').addEventListener('click', () => bar.remove());
 }
+
+// ---------- แจ้งเมื่อเน็ตหลุด ----------
+function paintOnline() {
+  let b = $('offbar');
+  if (navigator.onLine) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'offbar'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  b.textContent = '⚠️ ไม่มีอินเทอร์เน็ต เมื่อเน็ตกลับมาแล้วค่อยกดใหม่';
+}
+addEventListener('online', paintOnline); addEventListener('offline', paintOnline); paintOnline();
+// ---------- จอใหญ่ไม่ให้พักหน้าจอ ----------
+const SCREEN_V = ['cover', 'draw', 'wall', 'winners', 'votes', 'countdown'];
+let wakeL = null;
+async function keepAwake() {
+  const want = SCREEN_V.some(v => !$('v-' + v).classList.contains('hidden'));
+  try {
+    if (want && !wakeL && navigator.wakeLock && document.visibilityState === 'visible') { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); }
+    else if (!want && wakeL) { const w = wakeL; wakeL = null; await w.release(); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake); addEventListener('hashchange', () => setTimeout(keepAwake, 300)); setTimeout(keepAwake, 800);
 
 // ---------- เมนูเพิ่มเติม ----------
 const MORE_V = ['photo', 'claim', 'winners', 'vote', 'votes', 'countdown'];
