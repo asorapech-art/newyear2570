@@ -153,6 +153,23 @@ body.fs #draw .crest{margin-top:0}
 @keyframes winA{from{transform:scale(1.05);box-shadow:0 0 30px #ffd200}to{transform:scale(1.14);box-shadow:0 0 90px #ffe066}}
 #dover{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:radial-gradient(ellipse at 50% 45%,#a8102ef2,#2e030be8);color:#fff;text-align:center;font-family:Kanit}
 #dover h2{margin:0;font-size:clamp(26px,3.4vw,6vh);color:var(--gold)}
+/* ฉากเต็มจอ: พลุ โคมลอย ซองแดง */
+#dover.night{background:radial-gradient(ellipse at 50% 115%,#6a0b22 0,#22041a 45%,#07020c 80%)}
+#dover canvas.scene{position:absolute;inset:0;width:100%;height:100%}
+#dover .scene-t{position:absolute;top:4vh;left:0;right:0;z-index:2;text-shadow:0 2px 12px #000}
+#dover .scene-big{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font:700 min(46vh,34vw)/1 Kanit,sans-serif;color:#fff6cf;text-shadow:0 0 5vh #ffd200,0 0 1.5vh #ff9f1c;pointer-events:none}
+#dover .scene-big.in{animation:cdpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cdpop{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+/* จังหวะจบ: รอบข้างมืดลง ผลขยายกลางจอ */
+#dfin{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#4a0614d9 0,#0a0206f5 62%);opacity:0;transition:opacity .35s;cursor:pointer;text-align:center}
+#dfin.on{opacity:1}#dfin.out{opacity:0}
+#dfin .ring{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(#ffd2001f 0 7deg,transparent 7deg 22deg);animation:spin 18s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#dfin .m{position:relative;font:700 min(44vh,34vw)/1.05 Kanit,sans-serif;color:#fff6cf;text-shadow:0 0 6vh #ffd200,0 0 2vh #ff9f1c,0 1vh 0 #7a0a1e;transform:scale(.25);opacity:0;transition:transform .9s cubic-bezier(.2,1.5,.4,1),opacity .4s;padding:0 4vw}
+#dfin .m.txt{font-size:min(13vh,8.5vw)}
+#dfin.on .m{transform:scale(1);opacity:1}
+#dfin .s{position:relative;font:600 min(7vh,5vw) Kanit,sans-serif;color:var(--gold);margin-top:2.5vh;opacity:0;transition:opacity .6s .55s;padding:0 4vw}
+#dfin.on .s{opacity:1}
 #dover canvas.wheel{width:min(78vh,92vw);height:min(78vh,92vw)}
 #dover .slot{font-size:clamp(40px,7vw,13vh);font-weight:700;color:#fff6cf;text-shadow:0 0 24px #ffd200;min-height:1.3em;padding:0 3vw}
 #dover .gift{width:min(56vh,80vw);height:min(56vh,80vw);position:relative}
@@ -1123,6 +1140,16 @@ const SND = (() => {
     boom: () => { tone(110, 0, 0.6, 'sine', 0.3, 40); noise(0, 0.5, 0.25, 800, 0.6); noise(0.05, 0.9, 0.07, 5000, 0.4); },
     lose: () => { tone(392, 0, 0.22, 'triangle', 0.16); tone(330, 0.2, 0.22, 'triangle', 0.16); tone(262, 0.4, 0.5, 'triangle', 0.16, 200); },
     whoosh: () => noise(0, 0.5, 0.25, 1500, 0.4),
+    launch: () => { tone(260, 0, 0.9, 'sine', 0.05, 1500); noise(0, 0.8, 0.07, 3500, 0.7); },
+    crack: (v = 1) => { noise(0, 0.5, 0.32 * v, 1800, 0.5); tone(95, 0, 0.45, 'sine', 0.22 * v, 45); noise(0.06, 1.1, 0.06 * v, 6500, 0.4); },
+    chime: () => { const f = [1046.5, 1174.7, 1318.5, 1568, 1760][rnd(5)]; tone(f, 0, 1.4, 'sine', 0.05); tone(f * 2, 0, 0.8, 'sine', 0.015); },
+    // ทำนองปิดท้าย (บันไดเสียงห้าเสียงแบบไทย)
+    outro: () => {
+      const n = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5];
+      n.forEach((f, i) => { tone(f, i * 0.075, 0.5, 'triangle', 0.1); tone(f * 2, i * 0.075, 0.3, 'sine', 0.025); });
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(f, 0.68, 1.8, 'triangle', 0.07)); tone(261.6, 0.68, 1.8, 'sine', 0.12);
+      noise(0.68, 1.6, 0.1, 7000, 0.4);
+    },
   };
 })();
 
@@ -1191,8 +1218,10 @@ const DMODES = {
   batch: '4. สุ่มหลายคนพร้อมกัน (รางวัลเดียวกัน)',
   final: '5. คัดออกจนเหลือคนสุดท้าย (รางวัลใหญ่)',
 };
-const NSTYLES = { roll: 'ตัวเลขวิ่ง', digits: 'เปิดทีละหลัก', wheel: 'หมุนวงล้อ', box: 'กล่องของขวัญ' };
-const PSTYLES = { wheel: 'หมุนวงล้อรางวัล', cards: 'เลือกไพ่รางวัล', slot: 'ชื่อรางวัลวิ่ง' };
+const NSTYLES = { roll: 'ตัวเลขวิ่ง', digits: 'เปิดทีละหลัก', wheel: 'หมุนวงล้อ', box: 'กล่องของขวัญ', fireworks: 'พลุปีใหม่ (นับ 3-2-1)', lantern: 'โคมลอยขอพร' };
+const NFACE = { roll: '----', digits: '????', wheel: '🎡', box: '🎁', fireworks: '🎆', lantern: '🏮' };
+const PSTYLES = { wheel: 'หมุนวงล้อรางวัล', cards: 'เลือกไพ่รางวัล', slot: 'ชื่อรางวัลวิ่ง', envelope: 'ซองแดงนำโชค' };
+const PFACE = { wheel: '🎡', cards: '🃏', slot: '🎁', envelope: '🧧' };
 const SEC_DEF = { pick: 6, prizeFirst: 6, people: 6, batch: 6, final: 12 };
 let DS = { mode: 'pick', ns: 'roll', ps: 'wheel', n: 10, fin: 5, sec: { ...SEC_DEF } };
 try { const o = JSON.parse(localStorage.getItem('ny-draw') || '{}'); Object.assign(DS, o); DS.sec = { ...SEC_DEF, ...(o.sec || {}) }; } catch (e) {}
@@ -1255,6 +1284,8 @@ const NREVEAL = {
     gift.classList.remove('shake', 'fast'); gift.classList.add('open'); SND.boom(); FX.flash(); FX.burst(innerWidth * devicePixelRatio / 2, innerHeight * devicePixelRatio * 0.35);
     await sleep(Math.max(1500, T * 0.42)); closeOverlay(); el.textContent = num;
   },
+  fireworks: (el, np, T) => fireworksScene(el, np, T).then(closeOverlay),
+  lantern: (el, np, T) => lanternScene(el, np, T).then(closeOverlay),
 };
 const GIFT_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
   <rect x="30" y="85" width="140" height="105" rx="8" fill="#c8102e" stroke="#ffd200" stroke-width="4"/>
@@ -1262,6 +1293,173 @@ const GIFT_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
   <g class="lid"><rect x="22" y="62" width="156" height="30" rx="6" fill="#e01a3c" stroke="#ffd200" stroke-width="4"/>
   <rect x="88" y="62" width="24" height="30" fill="#ffd200"/>
   <path d="M100 62 C70 20 40 40 62 58 C72 66 92 64 100 62 C108 64 128 66 138 58 C160 40 130 20 100 62Z" fill="#ffd200" stroke="#b8860b" stroke-width="3"/></g></svg>`;
+
+// ---------- ฉากเต็มจอบน canvas (เขียนใหม่ในธีมลายไทยแดงทอง) ----------
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function track(p) { const s = { v: null, e: null, done: false }; Promise.resolve(p).then(v => { s.v = v; s.done = true; }, e => { s.e = e || new Error('error'); s.done = true; }); return s; }
+function scene(title) {
+  const o = overlay(`<canvas class="scene"></canvas>${title ? `<h2 class="scene-t">${esc(title)}</h2>` : ''}<div class="scene-big"></div>`); o.classList.add('night');
+  const cv = o.querySelector('canvas'), k = Math.min(devicePixelRatio || 1, 2560 / innerWidth);
+  cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k);
+  return { o, g: cv.getContext('2d'), W: cv.width, H: cv.height, big: o.querySelector('.scene-big') };
+}
+// วนวาดทุกเฟรมจน fn คืน true (ปิดฉากกลางคันได้)
+function sceneLoop(fn) {
+  return new Promise((res, rej) => { const t0 = performance.now(); let last = t0;
+    (function f(now) { if (!$('dover')) return res(); let r; const dt = Math.min(50, now - last); last = now;
+      try { r = fn(now - t0, dt); } catch (e) { closeOverlay(); return rej(e); } if (r === true) return res(); requestAnimationFrame(f); })(t0); });
+}
+const TAU = Math.PI * 2, easeOut = k => 1 - Math.pow(1 - k, 3), clamp01 = k => Math.max(0, Math.min(1, k));
+function starField(W, H, n = 140) { return Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.8, r: (Math.random() * 1.4 + 0.4) * W / 1600, p: Math.random() * TAU })); }
+function drawStars(g, st, t) { g.fillStyle = '#fff'; for (const s of st) { g.globalAlpha = 0.35 + 0.35 * Math.sin(t / 700 + s.p); g.fillRect(s.x, s.y, s.r * 2, s.r * 2); } g.globalAlpha = 1; }
+// จุดของตัวเลข (ใช้ให้ประกายพลุมาเรียงเป็นเลข)
+function textPoints(text, W, H, cx, cy, size, max) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.font = `700 ${size}px Kanit, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(text, cx, cy);
+  const d = x.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(W / 330)), pts = [];
+  for (let y = 0; y < H; y += step) for (let i = 0; i < W; i += step) if (d[(y * W + i) * 4 + 3] > 140) pts.push([i, y]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = rnd(i + 1); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  return pts.slice(0, max);
+}
+const FW_COL = ['#ffd200', '#ff4d5e', '#fff2b0', '#ff9f1c', '#ffffff', '#ffb3c7', '#ffe37a'];
+// พลุปีใหม่: พลุขึ้นระหว่างรอผล นับ 3-2-1 แล้วพลุลูกสุดท้ายแตกเป็นเลขผู้โชคดี
+async function fireworksScene(el, np, T) {
+  const st = track(np), S0 = Date.now(), { g, W, H, big } = scene('พลุปีใหม่ ลุ้นผู้โชคดี'), stars = starField(W, H);
+  const P = [], R = [], u = W / 1000, tail = 2600;
+  let phase = 'free', cdStart = 0, cdStep = 0, nextL = 0, formAt = 0, lastCrack = 0;
+  const burst = (x, y, c, n, t) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, sp = (0.25 + Math.random()) * 0.38 * u; P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: 900 + Math.random() * 800, c: Math.random() < 0.25 ? '#fff' : c, s: (2 + Math.random() * 2.2) * u }); } if (t - lastCrack > 120) { SND.crack(0.7); lastCrack = t; } };
+  const launch = fin => { R.push({ x: fin ? W / 2 : W * (0.12 + Math.random() * 0.76), y: H + 10, vy: -(fin ? 1.25 : 0.9 + Math.random() * 0.35) * H / 1000, ty: fin ? H * 0.42 : H * (0.12 + Math.random() * 0.32), c: FW_COL[rnd(FW_COL.length)], fin }); SND.launch(); };
+  await sceneLoop((t, dt) => {
+    if (st.e) throw st.e;
+    const el2 = Date.now() - S0;
+    if (phase === 'free' && st.done) { cdStep = Math.min(1000, Math.max(400, (T - tail) / 4)); cdStart = Math.max(el2, T - tail - 3 * cdStep); phase = 'wait'; }
+    if (phase === 'wait' && el2 >= cdStart) phase = 'cd';
+    if (phase === 'cd') { const i = Math.floor((el2 - cdStart) / cdStep); if (i >= 3) { phase = 'rocket'; big.textContent = ''; launch(true); } else if (big.dataset.n !== String(3 - i)) { big.dataset.n = String(3 - i); big.textContent = 3 - i; bump(big, 'in'); SND.thunk(); } }
+    if (phase !== 'rocket' && phase !== 'form' && t > nextL) { launch(false); nextL = t + (phase === 'cd' ? 650 : 280 + Math.random() * 420); }
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(8,2,14,0.24)'; g.fillRect(0, 0, W, H); drawStars(g, stars, t);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = R.length - 1; i >= 0; i--) { const r = R[i]; r.y += r.vy * dt; g.fillStyle = '#ffe9a8'; g.fillRect(r.x - 1.5 * u, r.y, 3 * u, 14 * u);
+      for (let k = 0; k < 2; k++) P.push({ x: r.x + (Math.random() - 0.5) * 3 * u, y: r.y + 14 * u, vx: (Math.random() - 0.5) * 0.04 * u, vy: 0.05 * u, life: 0, max: 420, c: '#ff9f1c', s: 1.4 * u });
+      if (r.y <= r.ty) { R.splice(i, 1);
+        if (r.fin) { phase = 'form'; formAt = t; SND.boom(); FX.flash();
+          for (const [tx, ty] of textPoints(st.v, W, H, W / 2, H * 0.5, H * 0.46, 1500)) P.push({ x: r.x, y: r.y, fx: r.x, fy: r.y, tx, ty, t0: t, life: 0, max: 1e9, c: FW_COL[rnd(3)], s: (2.4 + Math.random() * 1.4) * u, tw: Math.random() * TAU });
+          burst(r.x, r.y, '#ffd200', 160, t); }
+        else burst(r.x, r.y, r.c, 70 + rnd(50), t); } }
+    for (let i = P.length - 1; i >= 0; i--) { const q = P[i];
+      if (q.tx !== undefined) { const k = easeOut(clamp01((t - q.t0) / 1300)); q.x = q.fx + (q.tx - q.fx) * k; q.y = q.fy + (q.ty - q.fy) * k; g.globalAlpha = 0.65 + 0.35 * Math.sin(t / 90 + q.tw); }
+      else { q.life += dt; if (q.life > q.max) { P.splice(i, 1); continue; } q.vx *= 0.985; q.vy = q.vy * 0.985 + 0.00042 * u * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.globalAlpha = 1 - q.life / q.max; }
+      g.fillStyle = q.c; g.fillRect(q.x, q.y, q.s, q.s); }
+    g.globalAlpha = 1;
+    if (phase === 'form' && t - formAt > 1250 && !big.textContent) { big.textContent = st.v; bump(big, 'in'); }
+    return phase === 'form' && t - formAt > 1900;
+  });
+  el.textContent = st.v;
+}
+// โคมลอย: สร้างรูปโคมไว้ครั้งเดียว แล้ววาดซ้ำทุกเฟรม
+function lanternSprite(w) {
+  const h = w * 1.3, pad = w * 0.35, c = document.createElement('canvas'); c.width = w + pad * 2; c.height = h + pad * 2; const x = c.getContext('2d');
+  x.translate(pad, pad); x.shadowColor = '#ffb347'; x.shadowBlur = w * 0.45;
+  x.beginPath(); x.moveTo(w * 0.06, h * 0.08); x.quadraticCurveTo(w * 0.5, -h * 0.05, w * 0.94, h * 0.08); x.lineTo(w * 0.78, h * 0.92); x.quadraticCurveTo(w * 0.5, h * 1.0, w * 0.22, h * 0.92); x.closePath();
+  const gr = x.createRadialGradient(w * 0.5, h * 0.7, w * 0.05, w * 0.5, h * 0.5, w * 0.75); gr.addColorStop(0, '#fff3c0'); gr.addColorStop(0.45, '#ffc14d'); gr.addColorStop(1, '#e0561b');
+  x.fillStyle = gr; x.fill(); x.shadowBlur = 0;
+  x.strokeStyle = '#a8300f88'; x.lineWidth = w * 0.02; for (const k of [0.33, 0.67]) { x.beginPath(); x.moveTo(w * (0.06 + 0.88 * k), h * 0.07); x.lineTo(w * (0.22 + 0.56 * k), h * 0.94); x.stroke(); }
+  x.strokeStyle = '#c8102e'; x.lineWidth = w * 0.035; x.beginPath(); x.moveTo(w * 0.11, h * 0.22); x.quadraticCurveTo(w * 0.5, h * 0.15, w * 0.89, h * 0.22); x.stroke();
+  x.beginPath(); x.moveTo(w * 0.2, h * 0.84); x.quadraticCurveTo(w * 0.5, h * 0.9, w * 0.8, h * 0.84); x.stroke();
+  x.fillStyle = '#fff9d6'; x.beginPath(); x.ellipse(w * 0.5, h * 0.95, w * 0.07, w * 0.035, 0, 0, TAU); x.fill();
+  return { c, w, h, pad };
+}
+async function lanternScene(el, np, T) {
+  const st = track(np), S0 = Date.now(), { g, W, H } = scene('โคมลอยขอพร โคมของใครลอยมาหา?'), stars = starField(W, H, 110);
+  const base = Math.min(W, H * 1.6) * 0.075, spr = lanternSprite(Math.round(base * 2)), pool = S.attendees.map(a => a.number);
+  const pick = () => pool.length ? pool[rnd(pool.length)] : String(rnd(9999) + 1).padStart(4, '0');
+  const L = Array.from({ length: 30 }, () => ({ x: Math.random() * W, y: Math.random() * H * 1.2, z: 0.45 + Math.random() * 0.65, ph: Math.random() * TAU, n: pick() })).sort((a, b) => a.z - b.z);
+  const tail = 2800; let hero = null, heroAt = 0, nextChime = 0;
+  const draw1 = (x, y, z, n, a) => { const w = base * z, h = w * 1.3, k = w / spr.w; g.globalAlpha = a; g.drawImage(spr.c, x - (spr.w / 2 + spr.pad) * k, y - (spr.h / 2 + spr.pad) * k, spr.c.width * k, spr.c.height * k);
+    g.fillStyle = '#7a0a1e'; g.font = `700 ${w * 0.3}px Kanit, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x, y + h * 0.06); };
+  await sceneLoop((t, dt) => {
+    if (st.e) throw st.e;
+    const el2 = Date.now() - S0;
+    if (!hero && st.done && el2 >= T - tail) { hero = { n: st.v }; heroAt = t; SND.whoosh(); }
+    if (t > nextChime) { SND.chime(); nextChime = t + 700 + Math.random() * 900; }
+    g.clearRect(0, 0, W, H); drawStars(g, stars, t);
+    const k = hero ? clamp01((t - heroAt) / tail) : 0, dim = 1 - 0.65 * easeOut(k);
+    for (const l of L) { l.y -= (0.02 + 0.035 * l.z) * H / 1000 * dt; l.x += Math.sin(t / 1400 + l.ph) * 0.012 * dt * l.z;
+      if (l.y < -base * 2) { l.y = H + base * 2; l.x = Math.random() * W; l.n = pick(); }
+      draw1(l.x, l.y, l.z, l.n, dim * (0.55 + 0.45 * l.z)); }
+    if (hero) { const e = easeOut(k), z = 1 + 3.6 * e, y = H * 1.1 + (H * 0.52 - H * 1.1) * e, x = W / 2 + Math.sin(k * 5) * W * 0.03 * (1 - e);
+      g.globalAlpha = 1; const gl = g.createRadialGradient(x, y, 0, x, y, base * z * 1.6); gl.addColorStop(0, '#ffcf6a55'); gl.addColorStop(1, '#ffcf6a00'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+      draw1(x, y, z, hero.n, 1); }
+    g.globalAlpha = 1;
+    return hero && t - heroAt > tail + 400;
+  });
+  el.textContent = st.v;
+}
+// ซองแดงนำโชค: ซองสลับที่ระหว่างรอ แล้วซองหนึ่งลอยออกมาเปิดเป็นชื่อรางวัล
+function envelopeSprite(w, crest) {
+  const h = w * 1.45, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#e01a3c'); gr.addColorStop(1, '#8e0a1d');
+  x.fillStyle = gr; x.beginPath(); x.roundRect(0, 0, w, h, w * 0.08); x.fill();
+  x.strokeStyle = '#ffd200'; x.lineWidth = w * 0.035; x.beginPath(); x.roundRect(w * 0.06, w * 0.06, w * 0.88, h - w * 0.12, w * 0.05); x.stroke();
+  x.fillStyle = '#ffffff10'; for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) { x.beginPath(); x.arc(w * (0.1 + i * 0.16), h * (0.1 + j * 0.1), w * 0.03, 0, TAU); x.fill(); }
+  x.fillStyle = '#b00d28'; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, h * 0.12); x.lineTo(w / 2, h * 0.34); x.lineTo(0, h * 0.12); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#ffd200'; x.beginPath(); x.arc(w / 2, h * 0.34, w * 0.2, 0, TAU); x.fill(); x.fillStyle = '#fff6cf'; x.beginPath(); x.arc(w / 2, h * 0.34, w * 0.16, 0, TAU); x.fill();
+  if (crest) { const ch = w * 0.26, cw = ch * crest.width / crest.height; x.drawImage(crest, w / 2 - cw / 2, h * 0.34 - ch / 2, cw, ch); }
+  x.fillStyle = '#ffd200'; x.font = `700 ${w * 0.15}px Kanit, sans-serif`; x.textAlign = 'center'; x.fillText('โชคดี', w / 2, h * 0.78);
+  return { c, w, h };
+}
+function wrapText(g, text, maxW) { const words = String(text).split(/(\s+)/); const lines = []; let cur = '';
+  for (const wd of words) { const tst = cur + wd; if (g.measureText(tst).width > maxW && cur.trim()) { lines.push(cur.trim()); cur = wd.trimStart(); } else cur = tst; }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines.flatMap(l => { if (g.measureText(l).width <= maxW) return [l]; const out = []; let c = ''; for (const ch of l) { if (g.measureText(c + ch).width > maxW && c) { out.push(c); c = ch; } else c += ch; } if (c) out.push(c); return out; }); }
+async function prizeEnvelope(prizeP, T = secMs()) {
+  const st = track(prizeP), S0 = Date.now(), { g, W, H } = scene('ซองแดงนำโชค'), stars = starField(W, H, 80);
+  const crest = await loadCrest().catch(() => null), K = 7, ew = Math.min(W / (K + 1.2), H * 0.3), spr = envelopeSprite(Math.round(ew), crest);
+  const slotX = i => W / 2 + (i - (K - 1) / 2) * ew * 1.12, slotY = H * 0.56;
+  const E = Array.from({ length: K }, (_, i) => ({ s: i, x: slotX(i), y: slotY, ph: Math.random() * TAU }));
+  const tail = 2600; let nextSwap = 0, chosen = null, at = 0;
+  await sceneLoop((t, dt) => {
+    if (st.e) throw st.e;
+    const el2 = Date.now() - S0;
+    if (!chosen && t > nextSwap) { const a = rnd(K), b = (a + 1 + rnd(K - 1)) % K; [E[a].s, E[b].s] = [E[b].s, E[a].s]; SND.flip(); nextSwap = t + 380; }
+    if (!chosen && st.done && el2 >= T - tail) { chosen = E.reduce((m, e) => Math.abs(e.s - (K - 1) / 2) < Math.abs(m.s - (K - 1) / 2) ? e : m); at = t; SND.whoosh(); }
+    g.clearRect(0, 0, W, H); drawStars(g, stars, t);
+    const k = chosen ? (t - at) / tail : 0;
+    for (const e of E) { if (e === chosen) continue; e.x += (slotX(e.s) - e.x) * Math.min(1, dt / 120); const bob = Math.sin(t / 300 + e.ph) * H * 0.012;
+      g.globalAlpha = chosen ? Math.max(0.15, 1 - k * 2) : 1; g.drawImage(spr.c, e.x - ew / 2, e.y - spr.h / 2 + bob, ew, spr.h); }
+    g.globalAlpha = 1;
+    if (chosen) {
+      // ซองลอยมากลางจอ → ฝาเปิด → การ์ดรางวัลโผล่ขึ้น → ซองหล่นลง การ์ดขยายกลางจอ
+      const m = easeOut(clamp01(k / 0.3)), z = 1 + 0.6 * m, out = easeOut(clamp01((k - 0.72) / 0.18));
+      const ex = chosen.x + (W / 2 - chosen.x) * m, w = ew * z, h = spr.h * z, ey = slotY + (H * 0.64 - slotY) * m + out * H * 0.6;
+      const open = easeOut(clamp01((k - 0.3) / 0.12)), rise = easeOut(clamp01((k - 0.42) / 0.3)), grow = easeOut(clamp01((k - 0.72) / 0.2));
+      const cw0 = w * 0.84, ch0 = cw0 * 0.6, cwF = Math.min(W * 0.62, H * 1.15), chF = Math.min(cwF * 0.42, H * 0.42);
+      const cw = cw0 + (cwF - cw0) * grow, ch = ch0 + (chF - ch0) * grow;
+      const cyR = ey - h / 2 + ch0 * 0.55 - rise * ch0 * 0.95, cy = cyR + (H * 0.54 - cyR) * grow;
+      if (open > 0) { g.globalAlpha = 1 - out; g.fillStyle = '#9e0b1f'; g.strokeStyle = '#ffd200'; g.lineWidth = w * 0.03;
+        g.beginPath(); g.moveTo(ex - w / 2, ey - h / 2); g.lineTo(ex + w / 2, ey - h / 2); g.lineTo(ex, ey - h / 2 - h * 0.26 * open); g.closePath(); g.fill(); g.stroke(); g.globalAlpha = 1; }
+      if (rise > 0) {
+        const gx = g.createLinearGradient(0, cy - ch / 2, 0, cy + ch / 2); gx.addColorStop(0, '#fff6cf'); gx.addColorStop(1, '#ffd36b');
+        g.shadowColor = '#ffd200'; g.shadowBlur = 40 * grow * W / 1600; g.fillStyle = gx; g.beginPath(); g.roundRect(W / 2 - cw / 2, cy - ch / 2, cw, ch, cw * 0.04); g.fill(); g.shadowBlur = 0;
+        g.strokeStyle = '#c8102e'; g.lineWidth = cw * 0.012; g.stroke();
+        let fs = ch * 0.32; g.font = `700 ${fs}px Kanit, sans-serif`; let lines = wrapText(g, st.v, cw * 0.86);
+        while ((lines.length > 2 || lines.length * fs * 1.15 > ch * 0.8) && fs > 8) { fs *= 0.9; g.font = `700 ${fs}px Kanit, sans-serif`; lines = wrapText(g, st.v, cw * 0.86); }
+        g.fillStyle = '#8e0a1d'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, W / 2, cy + (i - (lines.length - 1) / 2) * fs * 1.15)); }
+      if (out < 1) { g.globalAlpha = 1 - out; g.drawImage(spr.c, ex - w / 2, ey - h / 2, w, h); g.globalAlpha = 1; }
+      if (rise > 0.05 && !chosen.snd) { chosen.snd = 1; SND.flip(); SND.chime(); }
+    }
+    return chosen && k >= 1;
+  });
+}
+// จังหวะจบ: รอบข้างมืดลง ผลขยายกลางจอ พร้อมทำนองปิดท้าย (แตะเพื่อข้ามได้)
+function finale(main, sub, ms = 2300) {
+  return new Promise(res => {
+    const o = document.createElement('div'); o.id = 'dfin';
+    o.innerHTML = `<div class="ring"></div><div class="m${String(main).length > 6 ? ' txt' : ''}">${esc(main)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}`;
+    document.body.appendChild(o); SND.outro(); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('on')));
+    let t = 0; const end = () => { if (!o.isConnected || o.classList.contains('out')) return; clearTimeout(t); o.classList.add('out'); setTimeout(() => { o.remove(); res(); }, 400); };
+    t = setTimeout(end, ms); o.addEventListener('click', end);
+  });
+}
 
 // วงล้อหมุนจริง = เวลาลุ้นหักช่วงกะพริบตอนหยุด (~1.7 วินาที)
 const wheelMs = T => Math.max(1500, T - 1700);
@@ -1358,6 +1556,7 @@ function prizeCards(getPrize, who) {
 }
 async function revealPrize(prizeP, T = secMs()) {
   if (DS.ps === 'slot') return prizeSlot(prizeP, T);
+  if (DS.ps === 'envelope') return prizeEnvelope(prizeP, T).then(closeOverlay);
   return prizeWheel(prizeP, T);
 }
 function pickPrizeLocal() {
@@ -1461,7 +1660,7 @@ function paintDraw() {
   $('dwins').innerHTML = S.winners.length ? 'ออกแล้ว: ' + S.winners.slice().reverse().slice(0, 80).map(w => `<span class="${w.skipped ? 'sk' : ''}">${esc(w.number)}${w.prize ? ' · ' + esc(w.prize) : w.pending ? ' · รอสุ่มรางวัล' : ''}</span>`).join('') : '';
 }
 let phN = 0; // จำนวนการ์ดรอสุ่ม (ก่อนกดสุ่ม)
-const idleFace = () => DS.mode === 'prizeFirst' && !bPrize ? ({ wheel: '🎡', cards: '🃏', slot: '🎁' })[DS.ps] : ({ roll: '----', digits: '????', wheel: '🎡', box: '🎁' })[DS.ns];
+const idleFace = () => (DS.mode === 'prizeFirst' && !bPrize ? PFACE[DS.ps] : NFACE[DS.ns]) || '----';
 function paintGrid() {
   const el = $('dgrid');
   if (!grid.length && phN) { el.classList.toggle('few', phN <= 6); el.innerHTML = Array.from({ length: phN }, () => '<div class="gcard ph"><b>????</b><small>&nbsp;</small><small class="pz">&nbsp;</small></div>').join(''); return; }
@@ -1491,12 +1690,13 @@ async function revealOne(call, prize) {
   const el = $('dnum'); grid = []; paintDraw(); $('dnum').classList.remove('hidden');
   $('dwho').textContent = ''; shown = false; $('dshow').textContent = 'ดูชื่อ';
   // เริ่มลูกเล่นที่เลือกทันที เวลาที่รอเซิร์ฟเวอร์นับรวมในเวลาลุ้น
-  el.classList.remove('glow'); el.textContent = ({ roll: '----', digits: '????', wheel: '🎡', box: '🎁' })[DS.ns];
+  el.classList.remove('glow'); el.textContent = NFACE[DS.ns] || '----';
   const pr = call();
   await NREVEAL[DS.ns](el, pr.then(x => x.picked.number), secMs());
   const r = await pr;
   S = r; last = r.picked; el.textContent = last.number; el.classList.add('glow'); bump(el);
   $('dprize').textContent = prize ? '🎉 ' + prize : 'ผู้โชคดี'; bump($('dprize'), 'in'); paintSp(prize);
+  await finale(last.number, prize ? '🎉 ' + prize : 'ผู้โชคดี');
   celebrate(2);
 }
 // ชื่อผู้มอบรางวัล (ถ้ามี) แสดงใต้ชื่อรางวัล
@@ -1508,7 +1708,8 @@ async function doPrizeFirst() {
     const prize = pickPrizeLocal(); $('dnum').textContent = '----'; $('dnum').classList.remove('glow'); $('dwho').textContent = ''; last = null;
     if (DS.ps === 'cards') { const r = await prizeCards(async () => prize, 'ประธาน'); if (r.error) throw r.error; }
     else await revealPrize(prize);
-    bPrize = prize; $('dprize').textContent = '🎁 ' + prize; bump($('dprize'), 'in'); paintSp(prize); SND.fanfare(); FX.confetti(90);
+    bPrize = prize; $('dprize').textContent = '🎁 ' + prize; bump($('dprize'), 'in'); paintSp(prize);
+    await finale(prize, 'ต่อไป: สุ่มผู้โชคดีมารับ'); SND.fanfare(); FX.confetti(90);
     return;
   }
   const prize = bPrize; await revealOne(() => api('draw', { prize }), prize); bPrize = '';
@@ -1527,7 +1728,8 @@ async function doPeople() {
   if (DS.ps === 'cards') { const r = await prizeCards(() => api('drawPrize', { id: c.id }).then(x => (res = x, x.prize)), 'หมายเลข ' + c.number); if (r.error) throw r.error; }
   else { await revealPrize(api('drawPrize', { id: c.id }).then(x => (res = x, x.prize)), secMs()); }
   S = res; c.prize = res.prize; c.state = 'done';
-  $('dprize').textContent = '🎉 ' + res.prize; bump($('dprize'), 'in'); paintSp(res.prize); $('dnum').classList.add('glow'); celebrate(2);
+  $('dprize').textContent = '🎉 ' + res.prize; bump($('dprize'), 'in'); paintSp(res.prize); $('dnum').classList.add('glow');
+  await finale(res.prize, 'หมายเลข ' + c.number); celebrate(2);
   await sleep(2600); nextCur();
 }
 function nextCur() {
@@ -1585,7 +1787,8 @@ async function doBatch() {
   const pr = api('drawMany', { n: DS.n, prize });
   await popCards(pr.then(x => x.picks.map(p => ({ ...p, state: 'done' }))), DS.n);
   const r = await pr;
-  S = r; $('dprize').textContent = `🎉 ${prize} · ${r.picks.length} รางวัล`; bump($('dprize'), 'in'); celebrate(2);
+  S = r; $('dprize').textContent = `🎉 ${prize} · ${r.picks.length} รางวัล`; bump($('dprize'), 'in');
+  await finale(`${r.picks.length} ผู้โชคดี`, '🎉 ' + prize); celebrate(2);
 }
 async function doFinal() {
   const prize = $('dsel').value; if (!prize) throw new Error('เลือกรางวัลก่อน');
@@ -1605,7 +1808,8 @@ async function doFinal() {
   }
   stop();
   const w = grid.find(c => c.id === r.picked.id); w.state = 'winner'; w.prize = prize; paintGrid();
-  S = r; last = r.picked; $('dprize').textContent = '🏆 ' + prize; bump($('dprize'), 'in'); celebrate(2);
+  S = r; last = r.picked; $('dprize').textContent = '🏆 ' + prize; bump($('dprize'), 'in');
+  await finale(r.picked.number, '🏆 ' + prize); celebrate(2);
 }
 $('dshow').addEventListener('click', () => {
   shown = !shown; $('dshow').textContent = shown ? 'ซ่อนชื่อ' : 'ดูชื่อ';
