@@ -77,6 +77,7 @@ const ACTIONS = {
     return voteState_();
   },
   register: register_,
+  adminRegister: adminRegister_,
   ticket: p => {
     const r = rows_(SH_ATT).find(a => a.id === String(p.id || ''));
     if (!r) return { ok: false, error: 'not_found' };
@@ -208,14 +209,44 @@ function register_(p) {
     const rows = rows_(SH_ATT);
     const dup = rows.find(r => r.email === email);
     if (dup) return { ok: true, existing: true, ticket: publicTicket_(dup) };
-    const used = new Set(rows.map(r => r.number));
-    if (used.size >= 9999) throw new Error('เลขเต็มแล้ว');
-    let n;
-    do { n = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); } while (used.has(n));
+    const n = newNumber_(rows);
     const id = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
     const now = new Date();
     sheet_(SH_ATT, ATT_HEAD).appendRow([id, "'" + n, name, email, group,
       hasLoc ? lat : '', hasLoc ? lng : '', isFinite(acc) ? Math.round(acc) : '', dist, onSite, now]);
+    return { ok: true, existing: false, ticket: publicTicket_({ id, number: n, name, group, created: now }) };
+  } finally { lock.releaseLock(); }
+}
+
+function newNumber_(rows) {
+  const used = new Set(rows.map(r => r.number));
+  if (used.size >= 9999) throw new Error('เลขเต็มแล้ว');
+  let n;
+  do { n = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); } while (used.has(n));
+  return n;
+}
+
+// เจ้าหน้าที่เพิ่มชื่อให้คนที่ไม่มีมือถือ: ไม่ตรวจตำแหน่ง อีเมลไม่บังคับ เพิ่มได้แม้ปิดรับลงทะเบียน
+// ชื่อซ้ำ: ส่ง dupName กลับไปให้ยืนยันก่อน (ส่ง force:true เพื่อเพิ่มต่อ)
+function adminRegister_(p) {
+  admin_(p);
+  const name = String(p.name || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+  const email = String(p.email || '').trim().toLowerCase().slice(0, 200);
+  const group = String(p.group || '').trim().slice(0, 120);
+  if (!name) throw new Error('ต้องกรอกชื่อ');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('อีเมลไม่ถูกต้อง (เว้นว่างได้)');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const rows = rows_(SH_ATT);
+    if (email) { const dup = rows.find(r => r.email === email); if (dup) return { ok: true, existing: true, ticket: publicTicket_(dup) }; }
+    const key = name.replace(/\s+/g, ' ');
+    const same = rows.find(r => String(r.name).trim().replace(/\s+/g, ' ') === key);
+    if (same && !p.force) return { ok: true, dupName: publicTicket_(same) };
+    const n = newNumber_(rows);
+    const id = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+    const now = new Date();
+    sheet_(SH_ATT, ATT_HEAD).appendRow([id, "'" + n, name, email, group, '', '', '', '', 'เจ้าหน้าที่เพิ่ม', now]);
     return { ok: true, existing: false, ticket: publicTicket_({ id, number: n, name, group, created: now }) };
   } finally { lock.releaseLock(); }
 }

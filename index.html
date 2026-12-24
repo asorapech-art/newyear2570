@@ -613,6 +613,29 @@ body.walling #inapp,body.drawing #inapp,body.covering #inapp{display:none}
         <p class="mut">กดปุ่มนี้ตอนอยู่ที่สถานที่จัดงาน</p>
       </div>
     </div>
+    <div class="card" style="margin-top:16px" id="manCard">
+      <h3>เพิ่มชื่อโดยเจ้าหน้าที่ (คนที่ไม่มีมือถือ)</h3>
+      <p class="mut">ไม่ต้องใช้ตำแหน่ง ไม่ต้องมีอีเมล เพิ่มได้แม้ปิดรับลงทะเบียน กดแล้วได้เลข 4 หลักทันที พิมพ์บัตรหรือจดเลขให้เจ้าตัวเก็บไว้</p>
+      <div class="grid" style="gap:10px">
+        <div><label for="mName">ชื่อ-นามสกุล</label><input id="mName" type="text" maxlength="120" autocomplete="off"></div>
+        <div><label for="mGroup">กลุ่มสาระ / หน่วยงาน <span class="mut">(ไม่บังคับ)</span></label><input id="mGroup" type="text" maxlength="120" list="mGroups" autocomplete="off"><datalist id="mGroups"></datalist></div>
+        <div><label for="mEmail">อีเมล <span class="mut">(ไม่บังคับ ใช้โหวตได้ถ้ามี)</span></label><input id="mEmail" type="email" maxlength="200" autocomplete="off"></div>
+      </div>
+      <div id="mErr" class="err" role="alert"></div>
+      <div class="row"><button class="btn" id="mBtn">เพิ่มและออกเลข</button></div>
+      <div id="mRes" class="hidden" style="margin-top:14px">
+        <div class="row" style="align-items:center;gap:18px">
+          <img id="mImg" alt="บัตร" style="width:150px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.25)">
+          <div style="flex:1;min-width:200px">
+            <div id="mMsg" class="mut"></div>
+            <div id="mNum" style="font:700 64px/1 Kanit;color:var(--red,#c8102e);letter-spacing:4px;margin:6px 0"></div>
+            <div id="mWho" style="font-weight:600"></div>
+            <div class="row" style="margin-top:10px"><button class="btn" id="mPrint">🖨️ พิมพ์บัตร</button><a class="btn ghost" id="mDl">บันทึกรูปบัตร</a><button class="btn ghost" id="mNext">เพิ่มคนต่อไป</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="mRecent" class="mut" style="margin-top:10px"></div>
+    </div>
     <div class="card" style="margin-top:16px">
       <h3>รางวัล</h3>
       <p class="mut">โหลดแม่แบบ กรอกรางวัลใน Excel หรือ Google Sheet แล้วอัปโหลดกลับ (.csv หรือ .xlsx)</p>
@@ -712,7 +735,7 @@ try { PIN = sessionStorage.getItem('pin') || ''; } catch (e) {}
 // ---------- API ----------
 async function api(action, data = {}) {
   const body = Object.assign({ action }, data);
-  if (['state','draw','drawMany','drawPrize','claim','health','voteAdmin','setVote','candAdd','candDel','setCountdown','wallAdmin','wallSlip','wallReview','wallShow','wallDone','setWallOpen','bgAdd','bgDel','setBgSecs','setPrizes','setVenue','skipWin','setRegOpen','clearData','login'].includes(action)) body.pin = PIN;
+  if (['state','draw','drawMany','drawPrize','claim','health','voteAdmin','setVote','candAdd','candDel','setCountdown','wallAdmin','wallSlip','wallReview','wallShow','wallDone','setWallOpen','bgAdd','bgDel','setBgSecs','setPrizes','setVenue','skipWin','setRegOpen','clearData','login','adminRegister'].includes(action)) body.pin = PIN;
   if (MOCK) return mockApi(body);
   // คำสั่งที่ส่งซ้ำได้ปลอดภัย (ส่งซ้ำแล้วไม่เกิดผลซ้ำ เช่น ลงทะเบียนอีเมลเดิมได้บัตรเดิม)
   // คำสั่งสุ่มรางวัลจะไม่ส่งซ้ำเอง เพื่อไม่ให้ได้ผู้โชคดีเกินจำนวน
@@ -831,6 +854,18 @@ function mockApi(p) {
       if (p.lat != null) { dist = Math.round(hav(p.lat, p.lng, db.venue.lat, db.venue.lng)); onSite = dist <= db.venue.radius + Math.min(p.accuracy || 0, 200) ? 'ใช่' : 'ไม่ใช่'; }
       if (onSite !== 'ใช่') throw new Error(p.lat != null ? 'ตำแหน่งของคุณอยู่นอกบริเวณงาน กรุณาลงทะเบียนที่หน้างาน' : 'ต้องอนุญาตให้ใช้ตำแหน่งเพื่อยืนยันว่าอยู่ที่งาน');
       const a = { id: Math.random().toString(36).slice(2, 12), number: n, name: p.name.trim(), email, group: p.group || '', dist, onSite, created: new Date().toISOString() };
+      db.att.push(a); save(); return { ok: true, existing: false, ticket: pub(a) };
+    }
+    case 'adminRegister': admin(); {
+      const name = String(p.name || '').trim().replace(/\s+/g, ' '), email = String(p.email || '').trim().toLowerCase();
+      if (!name) throw new Error('ต้องกรอกชื่อ');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('อีเมลไม่ถูกต้อง (เว้นว่างได้)');
+      if (email) { const dup = db.att.find(a => a.email === email); if (dup) return { ok: true, existing: true, ticket: pub(dup) }; }
+      const key = name.replace(/\s+/g, ' '), same = db.att.find(a => String(a.name).trim().replace(/\s+/g, ' ') === key);
+      if (same && !p.force) return { ok: true, dupName: pub(same) };
+      const used = new Set(db.att.map(a => a.number)); let n;
+      do { n = String(Math.floor(Math.random() * 9999) + 1).padStart(4, '0'); } while (used.has(n));
+      const a = { id: Math.random().toString(36).slice(2, 12), number: n, name, email, group: String(p.group || '').trim(), dist: '', onSite: 'เจ้าหน้าที่เพิ่ม', created: new Date().toISOString() };
       db.att.push(a); save(); return { ok: true, existing: false, ticket: pub(a) };
     }
     case 'ticket': { const a = db.att.find(x => x.id === p.id); if (!a) throw new Error('not_found'); return { ok: true, ticket: pub(a) }; }
@@ -1877,7 +1912,8 @@ async function openAdmin() {
 }
 function paintAdmin() {
   const on = S.attendees.filter(a => a.onSite === 'ใช่').length;
-  $('sCount').textContent = S.attendees.length; $('sOn').textContent = `ยืนยันตำแหน่งในงาน ${on} คน`;
+  const byStaff = S.attendees.filter(a => a.onSite === 'เจ้าหน้าที่เพิ่ม').length;
+  $('sCount').textContent = S.attendees.length; $('sOn').textContent = `ยืนยันตำแหน่งในงาน ${on} คน` + (byStaff ? ` · เจ้าหน้าที่เพิ่ม ${byStaff} คน` : '');
   const totalQty = S.prizes.reduce((s, p) => s + p.qty, 0);
   $('sWin').textContent = S.winners.filter(w => !w.skipped && !w.pending).length; $('sPrize').textContent = `รางวัลทั้งหมด ${totalQty} ชิ้น`;
   const v = S.venue || {};
@@ -1908,6 +1944,45 @@ $('regBtn').addEventListener('click', async () => {
   $('regBtn').disabled = false;
 });
 $('arefresh').addEventListener('click', openAdmin);
+// ---------- เจ้าหน้าที่เพิ่มชื่อ (คนไม่มีมือถือ) ----------
+$('mGroups').innerHTML = [...document.querySelectorAll('#group option')].filter(o => o.value && o.value !== '__other').map(o => `<option value="${esc(o.textContent)}">`).join('');
+const mRecent = [];
+async function manualAdd(force) {
+  const name = $('mName').value.trim();
+  $('mErr').textContent = '';
+  if (!name) { $('mErr').textContent = 'กรอกชื่อก่อน'; $('mName').focus(); return; }
+  $('mBtn').disabled = true; $('mBtn').textContent = 'กำลังออกเลข...';
+  try {
+    const r = await api('adminRegister', { name, group: $('mGroup').value.trim(), email: $('mEmail').value.trim(), force: !!force });
+    if (r.dupName) {
+      $('mBtn').disabled = false; $('mBtn').textContent = 'เพิ่มและออกเลข';
+      if (confirm(`มีชื่อ "${r.dupName.name}" อยู่แล้ว (เลข ${r.dupName.number})\n\nกด OK ถ้าเป็นคนละคน จะออกเลขใหม่ให้\nกด Cancel เพื่อดูบัตรเดิม`)) return manualAdd(true);
+      return showManual(r.dupName, 'ชื่อนี้มีอยู่แล้ว นี่คือบัตรเดิม');
+    }
+    await showManual(r.ticket, r.existing ? 'อีเมลนี้ลงทะเบียนไว้แล้ว นี่คือบัตรเดิม' : 'เพิ่มแล้ว ได้เลข');
+    if (!r.existing) { mRecent.unshift(r.ticket); try { S = await api('state'); paintAdmin(); } catch (e) {} }
+    $('mRecent').innerHTML = mRecent.length ? 'เพิ่มรอบนี้: ' + mRecent.slice(0, 12).map(t => `<b>${esc(t.number)}</b> ${esc(t.name)}`).join(' · ') : '';
+  } catch (e) { $('mErr').textContent = e.message; }
+  $('mBtn').disabled = false; $('mBtn').textContent = 'เพิ่มและออกเลข';
+}
+async function showManual(t, msg) {
+  $('mMsg').textContent = msg; $('mNum').textContent = t.number; $('mWho').textContent = t.name + (t.group ? ' · ' + t.group : '');
+  $('mRes').classList.remove('hidden');
+  try { await Promise.all([document.fonts.load('700 100px Kanit'), document.fonts.load('500 40px Kanit'), document.fonts.load('400 30px Sarabun')]); } catch (e) {}
+  const url = location.origin + location.pathname + '?t=' + encodeURIComponent(t.id) + '&openExternalBrowser=1';
+  const data = drawTicket(t, url, await loadCrest(), (parseInt(t.number, 10) || 0) % TICKET_STYLES.length, { school: SCHOOL, event: EVENT_NAME }).toDataURL('image/png');
+  $('mImg').src = data; $('mDl').href = data; $('mDl').download = 'บัตร-' + t.number + '.png';
+}
+$('mBtn').addEventListener('click', () => manualAdd(false));
+for (const id of ['mName', 'mGroup', 'mEmail']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); manualAdd(false); } });
+$('mNext').addEventListener('click', () => { $('mName').value = ''; $('mEmail').value = ''; $('mRes').classList.add('hidden'); $('mName').focus(); });
+$('mPrint').addEventListener('click', () => {
+  const w = window.open('', '_blank');
+  if (!w) { $('mErr').textContent = 'เบราว์เซอร์บล็อกหน้าต่างพิมพ์ ให้กด "บันทึกรูปบัตร" แล้วพิมพ์จากรูปแทน'; return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>บัตร ${esc($('mNum').textContent)}</title><style>@page{size:A6 portrait;margin:5mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100%}</style></head><body><img src="${$('mImg').src}" onload="setTimeout(()=>{print()},200)"></body></html>`);
+  w.document.close();
+});
+
 $('vset').addEventListener('click', async () => {
   $('vset').disabled = true; $('aerr').textContent = '';
   const p = await getPos();
